@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storyloom wireframe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --ink:#1d1d1f; --muted:#6e6c66; --faint:#a19e96; --line:#e4e1da;
+  --accent:#2f5bd3; --weak:#b42318; --but:#b45309;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 11px;color:var(--ink);transition:border-color .15s,background .15s}
+button:hover{border-color:#c9c5bc}
+/* top bar */
+#bar{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5;white-space:nowrap;overflow-x:auto}
+#bar .sep{width:1px;height:22px;background:var(--line)}
+#bar .lab{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.grp{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.grp button{border:none;border-radius:0;border-right:1px solid var(--line);padding:5px 9px;color:var(--muted)}
+.grp button:last-child{border-right:none}
+.grp button:hover{background:#f3f2ee;color:var(--ink)}
+.grp button.on{background:#eef3fe;color:var(--accent);font-weight:600}
+.th{display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
+.th.on{border-color:var(--accent);color:var(--ink);background:#f3f6fe}
+.sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+#weak{font-weight:500}
+#weak.ok{color:#15803d;border-color:#bfe3c9;background:#f3fbf5}
+#weak.bad{color:var(--weak);border-color:#f0c9c4;background:#fff6f5}
+.ghostbtn{border-color:transparent;background:none;color:var(--muted)}
+/* canvas */
+#cv{position:fixed;top:52px;left:0;right:0;bottom:56px;width:100%;height:calc(100% - 108px);touch-action:none;user-select:none;cursor:grab;transition:width .25s}
+#cv.panning{cursor:grabbing}
+body.panel #cv{width:calc(100% - 360px)}
+#here{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:var(--surface);box-shadow:var(--shadow);border-radius:20px;padding:6px 16px;font-size:13px;color:var(--muted);z-index:4;pointer-events:none;white-space:nowrap}
+#here b{color:var(--ink);font-weight:600}
+#here .lvl{margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
+body.panel #here{left:calc(50% - 180px)}
+#mini{position:fixed;left:14px;bottom:70px;width:112px;height:112px;background:var(--surface);box-shadow:var(--shadow);border-radius:12px;z-index:4;cursor:pointer}
+#ladder{position:fixed;right:16px;bottom:70px;background:var(--surface);box-shadow:var(--shadow);border-radius:12px;padding:8px;z-index:4;display:flex;flex-direction:column;gap:2px;transition:right .25s;width:190px}
+body.panel #ladder{right:376px}
+#ladder button{border:none;background:none;text-align:left;padding:5px 10px 5px 22px;position:relative;color:var(--faint);font-size:12.5px;border-radius:6px}
+#ladder button::before{content:'';position:absolute;left:8px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+#ladder button small{display:none;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.35;margin-top:2px;white-space:normal}
+#ladder button.on{color:var(--ink);font-weight:600;background:#f3f2ee}
+#ladder button.on small{display:block}
+#ladder button.on::before{background:var(--accent)}
+#ladder button:hover{color:var(--ink)}
+#hint{position:fixed;left:140px;bottom:72px;color:var(--faint);font-size:12px;z-index:3;pointer-events:none;max-width:400px}
+#mode{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;border-radius:8px;padding:7px 14px;z-index:6;display:none;box-shadow:var(--shadow)}
+#toast{position:fixed;bottom:74px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:#fff;border-radius:8px;padding:7px 8px 7px 14px;z-index:8;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border:none;color:#9db5ff;font-weight:600;padding:2px 6px}
+/* reading bar */
+#read{position:fixed;left:0;right:0;bottom:0;height:56px;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px;overflow:hidden;z-index:5;font-size:14px;line-height:22px}
+#read:hover{height:auto;max-height:40vh;overflow:auto;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+#read .k{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-right:8px}
+#read .b{cursor:pointer}
+#read .b:hover{color:var(--accent)}
+#read .dotsep{color:var(--faint);margin:0 6px}
+#read .stgm{cursor:pointer;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:6px;white-space:nowrap}
+.cw{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:1px 7px;border-radius:10px;margin:0 4px;background:#f0efeb;color:var(--ink)}
+.cw.but{color:var(--but);background:#fdf3e7}
+.cw.weak{background:#fdecea;color:var(--weak)}
+/* panel */
+#panel{position:fixed;top:52px;right:0;bottom:0;width:360px;background:var(--surface);border-left:1px solid var(--line);padding:18px 20px 30px;overflow:auto;z-index:6;transform:translateX(100%);transition:transform .25s}
+body.panel #panel{transform:none}
+#panel h3{margin:10px 0 4px;font-size:22px;font-weight:650}
+#panel h4{margin:18px 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600}
+.kind{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:10px;background:#f0efeb;color:var(--muted)}
+.kind.scene{background:#eef3fe;color:var(--accent)}
+.kind.stage{background:#1d1d1f;color:#fff}
+.def{font-size:12px;color:var(--faint);margin-top:6px;font-style:italic}
+#panel .meta{color:var(--muted);font-size:12.5px;margin-top:8px}
+.guide{font-size:14px;color:var(--muted);margin-top:4px}
+.guide b{color:var(--ink);font-weight:600}
+#panel input,#panel textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none;background:#fcfcfa}
+#panel input:focus,#panel textarea:focus{border-color:#9db0e8;background:#fff}
+#panel input.title,#panel textarea.title{font-size:17px;font-weight:600}
+#panel textarea.grow{min-height:0;resize:none;overflow:hidden;line-height:1.35;display:block}
+#panel textarea{min-height:110px;resize:vertical}
+.conn{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.conn.weak{border-color:#f0c9c4;background:#fffafa}
+.conn.stage{background:#faf9f6}
+.conn .who{font-size:13px;color:var(--muted);margin-bottom:8px}
+.conn .who b{color:var(--ink);font-weight:500}
+.jump{color:var(--ink);font-weight:500;text-decoration:none;border-radius:4px;padding:0 2px;margin:0 -2px;transition:background .15s,color .15s}
+.jump .jarr{margin-left:4px;color:var(--faint);transition:transform .15s,color .15s;display:inline-block}
+.jump:hover{color:var(--accent);background:#eef3fe}
+.jump:hover .jarr{color:var(--accent);transform:translateX(2px)}
+.stgtag[data-gostage]{cursor:pointer}
+.stgtag[data-gostage]:hover{background:#f3f2ee}
+.stgtag{display:inline-block;font-size:11px;font-weight:700;color:var(--ink);border:1px solid;border-bottom-width:3px;border-radius:4px;padding:0 5px;margin:0 2px}
+.turnnote{margin-top:10px;font-size:12.5px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.turnnote b{color:var(--ink);font-weight:600}
+.turnpill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.seg{display:flex;background:#f3f2ee;border-radius:8px;padding:3px;gap:3px}
+.seg button{flex:1;font-size:12px;padding:4px;border:none;background:none;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.seg button.on.but{color:var(--but)}
+.seg button.on.weak{color:var(--weak)}
+.warn{color:var(--weak);font-size:12px;margin-top:6px;display:none}
+.warn.on{display:block}
+.nudge{display:none;font-size:12px;color:#8a5a12;background:#fdf6ea;border-radius:8px;padding:7px 10px;margin-top:8px}
+.nudge.on{display:block}
+.nudge a{color:inherit}
+.stagectx{margin-top:10px;font-size:13px;font-style:italic;color:var(--muted);border-left:3px solid;padding:1px 0 1px 9px;cursor:pointer}
+.stagectx:hover{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-p:hover{background:#333}
+.btn-d:hover{color:var(--weak);border-color:#f0c9c4}
+.x{position:absolute;top:12px;right:12px;border:none;font-size:20px;padding:0 8px;color:var(--faint)}
+.xl{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px}
+.xl select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px}
+.xl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xl button{padding:0 7px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;gap:8px;align-items:center}
+.list li:hover{background:#f3f2ee}
+.list li span.n{color:var(--faint);min-width:18px}
+.list li.weakrow{color:var(--weak)}
+.thgroup{margin-top:10px}
+.thgroup .thh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.addbeat{border-style:dashed;color:var(--accent);background:none;font-size:12.5px;padding:3px 10px;margin:2px 0 0 26px}
+.addbeat:hover{border-color:var(--accent);background:#f6f8fe}
+.empty{color:var(--faint);font-size:13px}
+.board{margin-top:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fcfcfa;transition:border-color .15s,box-shadow .15s}
+.card.sel{border-color:#9db0e8;box-shadow:0 0 0 3px #eef3fe;background:#fff}
+.cardh{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:6px}
+.cardh .del{border:none;background:none;color:var(--faint);font-size:16px;padding:0 4px}
+.cardh .del:hover{color:var(--weak)}
+#panel .card input{font-weight:600;background:#fff}
+#panel .card textarea{min-height:52px;margin-top:6px;background:#fff}
+.plainlink{height:16px;width:2px;background:var(--line);margin:0 auto}
+.addscene{width:100%;margin-top:10px;border-style:dashed;color:var(--accent);background:none}
+.addscene:hover{border-color:var(--accent);background:#f6f8fe}
+/* sidebar theme: --tc is the colour of the thread (or stage) being shown, set by themePanel() */
+#panel{--tc:var(--accent);--tc-soft:#eef3fe;--tc-mid:#9db0e8;border-top:4px solid var(--tc);transition:transform .25s,border-color .25s}
+#panel .kind,#panel .kind.scene{background:var(--tc-soft);color:var(--tc)}
+#panel .kind.stage{background:var(--tc);color:#fff}
+#panel input:focus,#panel textarea:focus{border-color:var(--tc-mid)}
+#panel .btn-p{background:var(--tc);border-color:var(--tc)}
+#panel .btn-p:hover{filter:brightness(.9)}
+#panel .jump:hover{color:var(--tc);background:var(--tc-soft)}
+#panel .jump:hover .jarr{color:var(--tc)}
+#panel .list li:hover{background:var(--tc-soft)}
+#panel .addbeat,#panel .addscene{color:var(--tc)}
+#panel .addbeat:hover,#panel .addscene:hover{border-color:var(--tc);background:var(--tc-soft)}
+#panel .card.sel{border-color:var(--tc-mid);box-shadow:0 0 0 3px var(--tc-soft)}
+#panel .cardh{color:var(--tc)}
+#panel .conn:not(.weak){border-left:3px solid var(--tc-mid)}
+#panel .thgroup{border-left:3px solid var(--tc);padding-left:10px}
+/* "Where it sits": before -> this -> after */
+.flow{margin-top:2px}
+.fnode{display:block;position:relative;border:1px solid var(--line);border-radius:10px;padding:8px 30px 8px 11px;text-decoration:none;color:var(--ink);background:#fff;transition:border-color .15s,background .15s}
+.fnode .fk{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;margin-bottom:2px}
+.fnode .ft{font-size:13px;font-weight:500;line-height:1.35}
+.fnode .jarr{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+a.fnode:hover{border-color:var(--tc-mid);background:var(--tc-soft)}
+a.fnode:hover .jarr{color:var(--tc)}
+.fnode.cur{border:2px solid var(--tc);background:var(--tc-soft);padding-right:11px}
+.fnode.cur .fk{color:var(--tc)}
+.fnode.cur .ft{font-weight:650}
+.fnode.none{border-style:dashed;color:var(--faint);font-size:12.5px;background:none}
+.flink{display:flex;gap:12px;align-items:center;padding:0 0 0 18px}
+.flink .fline{width:2px;align-self:stretch;min-height:22px;background:var(--tc-mid);position:relative;margin:0 0 7px}
+.flink .fline::after{content:'';position:absolute;bottom:-9px;left:-4px;border:5px solid transparent;border-top:6px solid var(--tc-mid)}
+.flink.weak .fline{background:repeating-linear-gradient(to bottom,#e5a39b 0 4px,transparent 4px 8px)}
+.flink.weak .fline::after{border-top-color:#e5a39b}
+.flink.plain .fline{background:var(--line)}
+.flink.plain .fline::after{display:none}
+.flink .fbody{flex:1;padding:8px 0 10px}
+.flink.weak .seg{box-shadow:0 0 0 1px #f0c9c4}
+.flink.turnmiss .fgate{color:var(--weak);font-style:italic;margin:0}
+.flink[data-peek] .fgate{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:700}
+.fgate{font-size:11.5px;color:var(--muted);margin-bottom:5px}
+/* scenes in a beat: a numbered mini-thread */
+.scenes{list-style:none;margin:0;padding:0}
+.scenes li{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 4px;border-radius:8px;cursor:pointer;position:relative;font-size:13px}
+.scenes li:hover{background:var(--tc-soft)}
+.scenes{position:relative}
+.scenes::before{content:'';position:absolute;left:13px;top:16px;bottom:16px;width:2px;background:var(--tc-mid)}
+.scenes li.sconn{cursor:default;padding:0 0 0 34px;font-size:11px;min-height:20px}
+.scenes li.sconn:hover{background:none}
+.scenes li.edge{color:var(--muted);font-size:12.5px}
+.sdot.ghost{background:#fff;color:var(--tc);border:2px solid var(--tc-mid)}
+.sdot.sm{width:16px;height:16px;font-size:9.5px;display:inline-flex;margin-right:6px;vertical-align:-3px}
+.scount{font-size:11px;color:var(--faint);white-space:nowrap}
+.turnpill{margin-left:2px}
+.flink.thread .fline{background:var(--tc)}
+.flink.thread .fline::after{border-top-color:var(--tc)}
+.fnode .fsub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.hint2{font-size:12px;color:var(--faint);margin-top:5px}
+/* header shared by every level: breadcrumb, previous/next, close */
+.phead{display:flex;align-items:center;gap:4px;margin:-6px -6px 12px 0}
+.crumbs{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px;font-size:12px;color:var(--muted)}
+.crumbs a,.crumbs .cur{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;text-decoration:none;color:var(--muted);white-space:nowrap}
+.crumbs a:hover{background:var(--tc-soft);color:var(--ink)}
+.crumbs .cur{color:var(--ink);font-weight:600}
+.crumbs .csep{color:#cfcac0}
+.cdot{width:7px;height:7px;border-radius:50%;flex:none}
+.stepper{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.stepper button{border:none;border-radius:0;padding:1px 9px;font-size:16px;line-height:22px;color:var(--muted);background:#fff}
+.stepper button+button{border-left:1px solid var(--line)}
+.stepper button:hover:not(:disabled){background:var(--tc-soft);color:var(--tc)}
+.stepper button:disabled{opacity:.3;cursor:default}
+.xbtn{border:none;background:none;font-size:20px;line-height:22px;padding:0 6px;color:var(--faint);flex:none}
+.xbtn:hover{color:var(--ink)}
+.kindrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.thname{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.sdot{width:20px;height:20px;border-radius:50%;background:var(--tc);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+.stitle{flex:1}
+.stitle.empty{color:var(--faint);font-style:italic}
+.scenes li .jarr{color:transparent;transition:color .15s}
+.scenes li:hover .jarr{color:var(--tc)}
+.scenes-empty{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.scenes-empty .row{margin-top:10px}
+/* svg */
+.wedge{opacity:.07;transition:opacity .2s;cursor:pointer}
+.lane,.tick,.wedge-edge,.horizon,.horl,.ctr{pointer-events:none}   /* so anywhere in a stage that is not a thread belongs to the stage */
+
+.wedge.sel{opacity:.16}
+.wedge-edge{fill:none;stroke-width:1.5;opacity:.55}
+.lane{fill:none;stroke-width:1}
+.lanehit{fill:none;stroke:transparent;stroke-width:24}
+.lanehit.far{cursor:zoom-in}
+.tick{stroke:#cfcac0;stroke-width:1.2}
+.stg{font-size:12.5px;font-weight:700;fill:var(--ink);letter-spacing:.02em;cursor:pointer}
+.stgd{font-size:11.5px;fill:var(--faint);font-style:italic}
+.stgh{font-size:12px;fill:#55524c;font-style:italic;cursor:pointer}
+.ctr{font-size:22px;font-weight:600;fill:#c9c5bc}
+.seg-l{fill:none;stroke-linecap:round}
+.chip{cursor:pointer}
+.chip rect{fill:#fff;stroke:#dcd8cf}
+.chip text{font-size:9.5px;font-weight:700;letter-spacing:.08em;fill:var(--ink)}
+.chip.but text{fill:var(--but)}
+.chip.weak rect{stroke:#ecb3ac;fill:#fff6f5}
+.chip.weak text{fill:var(--weak)}
+.chip.gate rect{stroke:#8f8a80;stroke-width:1.5}
+.chip.gate.weak rect{stroke:var(--weak)}
+.tick.big{stroke:#a8a296;stroke-width:2.6}
+.horizon{stroke:#cfcac0;stroke-width:1;stroke-dasharray:2 6}
+.horl{font-size:10.5px;fill:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.emptystg{font-size:11.5px;fill:var(--weak);font-style:italic}
+.turn{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip:hover rect{stroke:var(--ink)}
+.chip.flash rect{stroke:var(--accent);stroke-width:2.5}
+.beat{cursor:pointer}
+.beat .dot{stroke:#fff;stroke-width:2}
+.beat .more{fill:none;stroke-width:1.2;stroke-dasharray:2 2.5}
+.beat .selr{fill:none;stroke:var(--accent);stroke-width:2;opacity:0}
+.beat.sel .selr{opacity:1}
+.beat:hover .dot{stroke-width:0}
+.bl{font-size:12.5px;fill:var(--ink);font-weight:500}
+.bl.scene{font-weight:400}
+.bl.empty{fill:var(--faint);font-style:italic;font-weight:400}
+.beatband{fill:none;opacity:.2;transition:opacity .15s;pointer-events:none}
+
+.peek-stage{fill-opacity:.14;stroke-width:2;stroke-opacity:.6}
+#peekl > g{transition:opacity .22s ease}
+.peek-band{fill:none;opacity:.16;stroke-linecap:round}
+.peek-edge{fill:none;stroke-width:1.5;opacity:.55}
+.peek-ring{fill:none;stroke-width:2.5;opacity:.85}
+.peek-arrow text{fill:#fff;font-size:11.5px;font-weight:600}
+.beatband.sel{opacity:.4}
+.bandl{font-size:12.5px;fill:var(--ink);font-weight:600}
+.bandl.empty{fill:var(--faint);font-style:italic;font-weight:400}
+.seamhit{stroke:transparent;stroke-width:12;cursor:col-resize}
+.chip[data-seam]{cursor:col-resize}
+.bandn{fill:none;stroke:#c9c5bc;stroke-width:1.2;stroke-dasharray:3 4}
+.bandnl{font-size:11px;fill:var(--faint);font-style:italic}
+.xlink{fill:none;stroke:#57534e;stroke-width:1.3}
+.xlink.weak{stroke:var(--weak);stroke-dasharray:4 3}
+.xlink.quiet{opacity:.16}
+.dim{opacity:.25}
+.tag{font-size:11px;font-weight:600;fill:#fff;letter-spacing:.02em}
+.letter{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;flex:none}
+.letter.sm{width:16px;height:16px;font-size:9.5px}
+#ghost circle{fill:#fff;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 2}
+#ghost text{font-size:11.5px;fill:var(--accent);font-weight:500}
+#ghost rect{fill:#fff;stroke:#c8d4f6}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="fit">Whole story</button>
+  <span class="lab">Stage</span>
+  <span class="grp" id="stages"></span>
+  <div class="sep"></div>
+  <span class="lab">Threads</span>
+  <span id="threads"></span>
+  <button id="addThread" class="ghostbtn">+ Thread</button>
+  <div class="sep"></div>
+  <button id="weak"></button>
+  <div style="flex:1"></div>
+  <button id="undo" class="ghostbtn" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="new" class="ghostbtn">New</button>
+  <button id="sample" class="ghostbtn">Sample</button>
+</div>
+<svg id="cv"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#57534e" stroke-width="1.5"/></marker></defs><g id="world"></g><g id="peekl" pointer-events="none"></g><g id="ghost"></g></svg>
+<div id="here"></div>
+<div id="mode">Click the beat or scene this one leads to · Esc to cancel</div>
+<svg id="mini" viewBox="0 0 120 120"></svg>
+<div id="ladder"></div>
+<div id="hint">Scroll to zoom · drag to pan · click a beat to open it · drag a scene to move it · drag the chip between two beats to resize them</div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<div id="read"></div>
+<aside id="panel"></aside>
+
+<script>
+/* ================= vocabulary ================= */
+const HARMON=[
+ ['You','A character is in a zone of comfort','Who are they, and what does ordinary look like?'],
+ ['Need','But they want something','What do they lack, crave, or fear losing?'],
+ ['Go','They enter an unfamiliar situation','What forces them across the threshold?'],
+ ['Search','Adapt to it','What trials teach them the rules of this new world?'],
+ ['Find','Get what they wanted','What do they find, and is it what they expected?'],
+ ['Take','Pay a heavy price for it','What does getting it cost them?'],
+ ['Return','Then return to their familiar situation','How do they get back, and what follows them home?'],
+ ['Change','Having changed','How are they different from who they were at the start?']];
+const DEF={
+  stage:'One of the 8 fixed steps of the story circle. Everything you write lives inside a stage.',
+  beat:'A moment where something changes. Beats live inside a stage and link with therefore or but.',
+  scene:'A stretch of continuous action between one beat and the next.'};
+const LEVELS=[['Stages',DEF.stage],['Beats',DEF.beat],['Scenes',DEF.scene]];
+// one quiet hue per stage, travelling warm -> cool -> back round the circle
+const SCOL=['#d9a441','#e07b53','#d4626e','#9a6fc4','#5b8fd6','#3fa3a3','#6aac5f','#b5ad3e'];
+let hoverStage=-1;
+const RINGS=[0,-1,1];                                       // middle, inner, outer
+const TCOL={0:'#3346a8','-1':'#1f8a70',1:'#a0467d'};         // A indigo · B teal · C plum
+const LOD=[0,1.5,4.5];                                       // relative zoom where beats, then scenes, appear
+const MAXD=2;                                                // depth 1 = beat, depth 2 = scene
+const KIND=d=>d===1?'Beat':'Scene';
+const T0=1/16;                                               // stage i spans t in [i/8,(i+1)/8]; stage 1 is centred at the top
+let uid=0; const nid=()=>'b'+Date.now().toString(36)+(uid++).toString(36);
+const B=(t,title,next=null,children=[],notes='')=>({id:nid(),t,title,notes,next,children});
+
+/* ================= sample ================= */
+function sample(){
+  const sickScene=B(.29,'Father is too sick to make the crossing');
+  const cough=B(.27,'His cough worsens','but',[
+    B(.282,'He hides the blood on his handkerchief'),
+    B(.305,'He insists he can row for the oil himself'),
+    B(.33,'Alone, he struggles up the tower stairs')]);
+  return {title:"The Lamplighter's Daughter",
+    threads:[{id:'A',name:'Main plot',ring:0},{id:'B',name:'Wren & her father',ring:-1}],
+    // what is TRUE in each stage (states) ...
+    stageHeads:['Wren keeps the lighthouse with her ailing father','She aches to see the mainland','With the lamp failing, she has to cross the sea',
+      'Lost among the drowned islands, she learns the sea','The city is everything she dreamed','Her absence costs a ship, and nearly her father',
+      'She races home through the storm','She chooses to be the keeper'],
+    stageNotes:['Establish the island, the lamp, and the routine that holds Wren and her father together.','','The threshold: she has to leave, and has a reason she can tell herself.','','','','',''],
+    // ... and what HAPPENS (beats: events, each one changing something)
+    beats:{
+      A:[B(.01,'The supply boat brings mainland newspapers','but',[
+           B(.022,'Dawn: Wren polishes the great lens',null,[],'Routine, practiced, almost a dance. Show how good she is at this.'),
+           B(.04,'She reads the papers in secret on the gallery')]),
+         B(.065,'Father forbids her to leave the island','but',[
+           B(.078,'He burns the newspapers in the stove'),
+           B(.1,'She climbs the tower to watch the boat leave')]),
+         B(.135,'She charts the mainland lights from the gallery','therefore',[
+           B(.148,'She names each light like a star'),
+           B(.168,'Father’s cough keeps her awake at night')]),
+         B(.19,'She secretly patches the old skiff','but',[
+           B(.202,'She steals pitch from the oil shed'),
+           B(.222,'Father nearly catches her at the boathouse')]),
+         B(.258,'The lamp gutters out mid-storm','therefore',[
+           B(.27,'The oil store is empty'),
+           sickScene]),
+         B(.32,'She takes the skiff out at dusk','but',[
+           B(.332,'She leaves a note under his cup'),
+           B(.352,'The island light vanishes behind her')]),
+         B(.383,'She runs aground on a drowned church spire',null,[
+           B(.395,'Fog swallows everything'),
+           B(.415,'She bails all night in the bell tower')]),
+         B(.435,'An old eel-fisher teaches her to read the currents','therefore',[
+           B(.45,'He shows her how the tide runs between the spires'),
+           B(.475,'She sees the city glow on the horizon')]),
+         B(.508,'She reaches the city harbor','therefore',[
+           B(.52,'She gets lost in the crowded docks'),
+           B(.535,'She buys the oil')]),
+         B(.55,'A lamplighter shows her how the city lights its streets','but',[
+           B(.562,'She lingers one more night')]),
+         B(.59,'From the pier, she sees no light where her island should be','therefore'),
+         B(.633,'A ship wrecks on her dark rocks','therefore',[
+           B(.645,'Bells toll: a ship has struck the island rocks')]),
+         B(.67,'She begs a fisherman to take her home','but',[
+           B(.682,'He refuses to sail into the storm')]),
+         B(.71,'She steals his boat','therefore'),
+         B(.765,'She rows home through the storm','but'),
+         B(.82,'She lands to find the tower dark','therefore'),
+         B(.883,'She lights the lamp herself','therefore'),
+         B(.93,'She signs on as keeper in her own name')],
+      B:[B(.03,'Father teaches her the rhythm of the lamp','but'),
+         cough,
+         B(.56,'In the city, she forgets to write to him','therefore'),
+         B(.82,'She finds him at the lamp, too weak to light it')]},
+    cross:[{id:nid(),from:cough.id,to:sickScene.id,type:'therefore'}]};
+}
+// "She runs aground..." -> "An old eel-fisher..." is left as AND THEN so there's a weak link to find
+function blank(){ return {title:'Untitled story',threads:[{id:'A',name:'Main plot',ring:0}],stageHeads:Array(8).fill(''),stageNotes:Array(8).fill(''),beats:{A:[]},cross:[]}; }
+const KEY='storyloom.wire.v6';
+let story; try{ story=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!story||!story.threads||!story.stageHeads) story=sample();
+let saveT; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(story)); }catch(e){} },200); }
+
+/* undo */
+const undoStack=[];
+function snap(){ undoStack.push(JSON.stringify(story)); if(undoStack.length>60) undoStack.shift(); }
+function undo(){ const s=undoStack.pop(); if(!s) return; story=JSON.parse(s); reindex(); if(selected&&!isStageSel()&&!byId.has(selected)) selected=null; if(focusBeat&&!byId.has(focusBeat)) focusBeat=null; save(); all(); hideToast(); }
+
+/* ================= tree index ================= */
+let parentOf=new Map(), threadOf=new Map(), byId=new Map();
+function reindex(){
+  parentOf.clear(); threadOf.clear(); byId.clear();
+  for(const th of story.threads){ (function w(list,p){ list.sort((a,b)=>a.t-b.t); for(const b of list){ parentOf.set(b.id,p); threadOf.set(b.id,th.id); byId.set(b.id,b); w(b.children,b);} })(story.beats[th.id]||(story.beats[th.id]=[]),null);
+    // beats tile their stage: the first beat in a stage always starts where the stage starts, each later one where the last ends
+    const seen=new Set(); for(const b of story.beats[th.id]){ const s=stageOf(b.t); if(!seen.has(s)){ seen.add(s); b.t=s/8; } } }
+  story.cross=story.cross.filter(x=>byId.has(x.from)&&byId.has(x.to));
+}
+reindex();
+const thread=id=>story.threads.find(t=>t.id===id);
+const letterOf=th=>'ABC'[story.threads.indexOf(th)]||'?';
+const sibs=b=>{ const p=parentOf.get(b.id); return p? p.children : story.beats[threadOf.get(b.id)]; };
+const nextSib=b=>{ const s=sibs(b); return s[s.indexOf(b)+1]||null; };
+const prevSib=b=>{ const s=sibs(b); return s[s.indexOf(b)-1]||null; };
+const depthOf=b=>{ let d=1,p=parentOf.get(b.id); while(p){ d++; p=parentOf.get(p.id);} return d; };
+function stageOf(t){ return Math.min(7,Math.max(0,Math.floor(t*8+1e-9))); }   // hoisted: reindex() needs it at load
+// a beat's scenes run until the next beat, but never past the end of its stage
+function spanEnd(b){ const p=parentOf.get(b.id), n=nextSib(b); let e= n? n.t : (p? spanEnd(p) : 1); if(!p) e=Math.min(e,(stageOf(b.t)+1)/8); return e; }
+// beat links exist only between beats in the same stage
+// every beat links to the next beat on its thread; a link that crosses a stage boundary is a gate
+const linkedNext=b=> depthOf(b)===1? nextSib(b) : null;
+const linkedPrev=b=> depthOf(b)===1? prevSib(b) : null;
+const isGate=(a,b)=> stageOf(a.t)!==stageOf(b.t);
+// the last beat of a stage on its thread: it has to carry the story into the next stage
+const isTurn=b=>{ if(depthOf(b)!==1) return false; const n=nextSib(b); return n? isGate(b,n) : stageOf(b.t)<7; };
+// Harmon's horizon: Go (into the unfamiliar) and Return (back out) are the big thresholds
+const BIG_GATE=[2,6];  // boundary j sits at the start of stage index j: into Go, into Return
+function allDesc(b,out=[]){ for(const c of b.children){ out.push(c); allDesc(c,out);} return out; }
+const ringOf=id=>thread(threadOf.get(id)).ring;
+const stageHead=i=>((story.stageHeads||[])[i]||'').trim();
+function wrapLines(s,n,max=3){ const w=s.split(/\s+/), out=[]; let cur='';
+  for(const x of w){ if(cur && (cur+' '+x).length>n){ out.push(cur); cur=x; } else cur=cur? cur+' '+x : x; }
+  if(cur) out.push(cur);
+  if(out.length>max){ const keep=out.slice(0,max); keep[max-1]=trunc(out.slice(max-1).join(' '),n); return keep; } return out; }
+const stageName=i=>`${i+1} · ${HARMON[i][0]}`;
+const isStageSel=()=>typeof selected==='string'&&selected.startsWith('stage:');
+const selStage=()=>isStageSel()? +selected.slice(6) : -1;
+
+/* ================= camera ================= */
+const R=300; const cv=document.getElementById('cv'), world=document.getElementById('world'), ghostG=document.getElementById('ghost');
+let W=0,H=0,kFit=1, cam={x:0,y:0,k:1};
+function measure(){ W=cv.clientWidth; H=cv.clientHeight; kFit=Math.max(.2,Math.min(W,H)/(2*R+240)); }
+const kr=()=>cam.k/kFit;
+const level=()=> kr()<LOD[1]?0 : kr()<LOD[2]?1 : 2;
+const S=(x,y)=>({x:W/2+(x-cam.x)*cam.k, y:H/2+(y-cam.y)*cam.k});
+const toW=(sx,sy)=>({x:cam.x+(sx-W/2)/cam.k, y:cam.y+(sy-H/2)/cam.k});
+const smooth=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+const sep=()=>smooth(1.5,2.6,kr());
+const rad=ring=>R*cam.k+ring*80*sep();
+const ang=t=>-Math.PI/2+2*Math.PI*(t-T0);
+function P(t,ring,extra=0){ const a=ang(t), c=S(0,0), r=rad(ring)+extra; return {x:c.x+r*Math.cos(a), y:c.y+r*Math.sin(a), a}; }
+const tFromAngle=a=>((((a+Math.PI/2)/(2*Math.PI)+T0)%1)+1)%1;
+function tAt(sx,sy){ const c=S(0,0); return tFromAngle(Math.atan2(sy-c.y,sx-c.x)); }
+let anim=null;
+function flyTo(x,y,k,ms=650){
+  wz=null; const s={...cam}, t0=performance.now(); cancelAnimationFrame(anim);
+  const step=now=>{ const u=Math.min(1,(now-t0)/ms), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    cam.x=s.x+(x-s.x)*e; cam.y=s.y+(y-s.y)*e; cam.k=Math.exp(Math.log(s.k)+(Math.log(k)-Math.log(s.k))*e); render(); if(u<1) anim=requestAnimationFrame(step); else renderRead(); };
+  anim=requestAnimationFrame(step);
+}
+function fit(){ flyTo(0,0,kFit); }
+function flyToSpan(t1,t2,minKr=2.8,maxKr=40){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<=24;i++){ const a=ang(t1+(t2-t1)*i/24); const x=R*Math.cos(a), y=R*Math.sin(a); x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+  const Wt=window.innerWidth-(document.body.classList.contains('panel')?360:0);  // canvas width once the panel has slid in
+  const k=Math.min((Wt-440)/Math.max(x1-x0,1), (H-300)/Math.max(y1-y0,1));
+  flyTo((x0+x1)/2,(y0+y1)/2,Math.min(maxKr*kFit, Math.max(minKr*kFit, k)));
+}
+function zoomInto(b){
+  const lo=LOD[depthOf(b)+1]+.6;
+  if(!b.children.length){ flyToSpan(b.t,spanEnd(b),lo); return; }
+  const ts=b.children.map(c=>c.t), pad=Math.max(.006,(Math.max(...ts)-Math.min(...ts))*.15);
+  flyToSpan(Math.min(b.t,Math.min(...ts))-pad, Math.max(...ts)+pad, lo);
+}
+function flyToStage(i){ flyToSpan(i/8,(i+1)/8,2.8,LOD[2]-.3); }
+
+/* ================= visibility ================= */
+function flatten(list,d,out,bands){
+  for(const b of list){
+    if(d<MAXD && b.children.length && kr()>=LOD[d+1]){ bands.push(b); flatten(b.children,d+1,out,bands); }
+    else out.push(b);
+  }
+  return out;
+}
+// the beat whose link describes the road from a to b (null for scene-to-scene roads)
+function linkOwner(a,b){
+  const Bs=[]; for(let y=b;y;y=parentOf.get(y.id)) Bs.push(y);
+  for(let x=a;x;x=parentOf.get(x.id)){ const n=nextSib(x); if(n && Bs.includes(n)) return depthOf(x)===1 ? x : null; }
+  return null;
+}
+const sameBeatScenes=(a,b)=>depthOf(a)===2 && depthOf(b)===2 && parentOf.get(a.id)===parentOf.get(b.id);
+// where a double-click on a thread at time t would put a new item
+function insertTarget(thId,t){
+  let list=story.beats[thId], parent=null, d=1;
+  for(;;){ let host=null; for(const b of list) if(b.t<=t) host=b;
+    if(host && t<spanEnd(host) && d<MAXD && kr()>=LOD[d+1]){ parent=host; list=host.children; d++; continue; } break; }
+  return {list,parent,d};
+}
+
+/* ================= render ================= */
+let selected=null, hoverId=null, focusThread=null, linkFrom=null, flashId=null, focusBeat=null;
+function focusSpan(){ const b=focusBeat&&byId.get(focusBeat); if(!b) return null; return {b, ring:ringOf(b.id), t1:b.t, t2:spanEnd(b)}; }
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const trunc=(s,n)=>s.length>n? s.slice(0,n-1)+'…' : s;
+function arcPath(t1,t2,ring,extra=0){
+  const p=P(t1,ring,extra), q=P(t2,ring,extra), r=rad(ring)+extra, large=(t2-t1)>.5?1:0;
+  return `M${p.x.toFixed(1)},${p.y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 ${large} 1 ${q.x.toFixed(1)},${q.y.toFixed(1)}`;
+}
+function sector(t1,t2,rIn,rOut){
+  const c=S(0,0), pt=(t,r)=>`${(c.x+r*Math.cos(ang(t))).toFixed(1)},${(c.y+r*Math.sin(ang(t))).toFixed(1)}`;
+  return `M${pt(t1,rOut)} A${rOut},${rOut} 0 0 1 ${pt(t2,rOut)} L${pt(t2,rIn)} A${rIn},${rIn} 0 0 0 ${pt(t1,rIn)} Z`;
+}
+const chipW=type=> type==='therefore'?76: type==='but'?38:72;
+function chip(x,y,type,attr,flash,extraCls='',tip=''){
+  const label=type? type : 'and then?', w=chipW(type);
+  return `<g class="chip ${extraCls} ${type==='but'?'but':''} ${type?'':'weak'} ${flash?'flash':''}" ${attr} transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${tip}${type?'Click to change: therefore → but → and then':'Weak link. Click to make it THEREFORE or BUT'}</title><rect x="${-w/2}" y="-9.5" width="${w}" height="19" rx="9.5"/><text text-anchor="middle" y="3.4">${label.toUpperCase()}</text></g>`;
+}
+const onScreen=(p,m=200)=>p.x>-m && p.x<W+m && p.y>-m && p.y<H+m;
+function labelSpec(p,dir,text,cls,prio,extra='',click=false){
+  const vx=Math.cos(p.a)*dir, vy=Math.sin(p.a)*dir;
+  const anchor= vx>.35?'start': vx<-.35?'end':'middle';
+  const dy= vy>.35? 13 : vy<-.35? -4 : 4;
+  const w=text.length*(cls.includes('stg')||cls.includes('bandl')?7:6.9)+6, x=p.x, y=p.y+dy;
+  const x0= anchor==='start'? x-2 : anchor==='end'? x-w+2 : x-w/2;
+  return {x,y,anchor,text,cls,prio,extra,click,box:[x0,y-12,x0+w,y+4]};
+}
+// a label that wraps onto several lines instead of being cut off, stacked away from the thread
+function wrapSpec(p,dir,text,width,maxLines,cls,prio,extra=''){
+  const lines=wrapLines(text,width,maxLines);
+  const s=labelSpec(p,dir,lines.reduce((a,b)=>a.length>=b.length?a:b),cls,prio,extra);
+  if(lines.length<2) return s;
+  const ext=14*(lines.length-1), vy=Math.sin(p.a)*dir;
+  const up= vy<-.35? ext : vy>.35? 0 : ext/2;   // above the thread: grow upward; beside it: centre on it
+  s.lines=lines; s.y-=up; s.box[1]-=up; s.box[3]+=ext-up;
+  return s;
+}
+const hit=(a,b)=>a[0]<b[2]+3 && a[2]>b[0]-3 && a[1]<b[3]+3 && a[3]>b[1]-3;
+function placeLabels(specs,obstacles){
+  specs.sort((a,b)=>b.prio-a.prio); const placed=[], out=[];
+  for(const s of specs){ if(s.prio<1000 && (placed.some(b=>hit(b,s.box))||obstacles.some(b=>hit(b,s.box)))) continue; placed.push(s.box); out.push(s); }
+  return out.map(s=>`<text class="${s.cls}" ${s.extra} x="${s.x.toFixed(1)}" y="${s.y.toFixed(1)}" text-anchor="${s.anchor}" ${s.click?'':'pointer-events="none"'}>${s.lines? s.lines.map((l,k)=>`<tspan x="${s.x.toFixed(1)}" dy="${k?14:0}">${esc(l)}</tspan>`).join('') : esc(s.text)}</text>`).join('');
+}
+
+function render(){
+  let back='', h=''; const K=kr(), c=S(0,0), lvl=level();
+  const rings=story.threads.map(t=>t.ring), minR=Math.min(...rings), maxR=Math.max(...rings);
+  const rIn=Math.max(4,rad(minR)-70), rOut=rad(maxR)+70;
+  const specs=[], obstacles=[]; let chips='';
+  // stage areas: each stage is its own wedge, with solid boundaries between them
+  for(let i=0;i<8;i++){
+    const sel=selStage()===i, d=sector(i/8,(i+1)/8,rIn,rOut);
+    back+=`<path class="wedge ${sel?'sel':''}" data-stage="${i}" fill="${SCOL[i]}" d="${d}"/>`;
+    if(sel) back+=`<path class="wedge-edge" stroke="${SCOL[i]}" d="${d}"/>`;
+    const a=P(i/8,minR,-70), b=P(i/8,maxR,70);
+    back+=`<line class="tick ${BIG_GATE.includes(i)?'big':''}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`;
+    const lp=P(i/8+1/16,minR,-(K<1.5?34:52));
+    if(onScreen(lp)){
+      specs.push(labelSpec(lp,-1,stageName(i),'stg',900,`data-stage="${i}"`,true));
+      const head=stageHead(i), shift=(s,off)=>{ s.y+=off; s.box[1]+=off; s.box[3]+=off; return s; };
+      // the stage headline (what is true here) sits under the stage name; at the whole-story view the eight of them read as the story in brief
+      if(lvl===0 && head){ const lines=wrapLines(head,19), up=Math.sin(lp.a)>.35, extra=14*(lines.length-1);   // bottom of the circle: stack upward
+        const s=labelSpec(lp,-1,lines.reduce((a,b)=>a.length>=b.length?a:b),'stgh',880,`data-stage="${i}"`,true);
+        s.lines=lines; s.box[3]+=extra; shift(s, up? -20-extra : 20); specs.push(s); }
+      else if(lvl>0 && head) specs.push(shift(labelSpec(lp,-1,trunc(head,64),'stgh',880,`data-stage="${i}"`,true),20));
+      else if(K>=2) specs.push(shift(labelSpec(lp,-1,HARMON[i][1],'stgd',30),20));
+    }
+  }
+  // Harmon's horizon: ordinary world above, unfamiliar world below (whole-story view only)
+  if(lvl===0){ const L=rOut+30, hx=1, hy=0;  // Go and Return straddle the horizon
+    for(const s of [-1,1]) back+=`<line class="horizon" x1="${(c.x+s*L).toFixed(1)}" y1="${c.y.toFixed(1)}" x2="${(c.x+s*(rIn-6)).toFixed(1)}" y2="${c.y.toFixed(1)}"/>`;
+    back+=`<text class="horl" x="${(c.x-L*hx+4).toFixed(1)}" y="${(c.y-L*hy-8).toFixed(1)}">Ordinary world</text><text class="horl" x="${(c.x-L*hx+4).toFixed(1)}" y="${(c.y-L*hy+18).toFixed(1)}">Unfamiliar world</text>`; }
+  if(onScreen(c,0)) back+=`<text class="ctr" x="${c.x}" y="${c.y}" text-anchor="middle">${esc(story.title)}</text>`;
+  const shown=new Map(); let beatsSvg='', tags='';
+  for(const th of story.threads){
+    const ring=th.ring, col=TCOL[ring], dim= focusThread && focusThread!==th.id, dc=dim?'dim':'';
+    const r=rad(ring), ldir= ring<0?-1:1, bdir=-ldir, pr=dim?0:200;
+    h+=`<g class="${dc}">`;
+    if(lvl>0) h+=`<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(22*sep()).toFixed(1)}" opacity=".07" pointer-events="none"/>`;
+    h+=`<circle class="lane" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" style="stroke:${col};opacity:.3"/>`;
+    if(lvl>0 && sep()>.5){ const tc=tAt(W/2,H/2); let tp=null;
+      const stepPx=2*Math.PI*r*.25/240, skip=Math.ceil(story.threads.indexOf(th)*150/stepPx);
+      for(let i=0;i<=240;i++){ const p=P(tc-.25+.25*i/240,ring); if(p.x>80&&p.x<W-80&&p.y>120&&p.y<H-150){ tp=P(tc-.25+.25*Math.min(240,i+skip)/240,ring); break; } }
+      if(tp){ const txt=`${letterOf(th)} · ${th.name}`, w=txt.length*6.6+22;
+        tags+=`<g class="${dc}" transform="translate(${tp.x.toFixed(1)},${tp.y.toFixed(1)})" pointer-events="none"><rect x="${-w/2}" y="-11" width="${w}" height="22" rx="11" fill="${col}"/><text text-anchor="middle" y="4" class="tag">${esc(txt)}</text></g>`;
+        obstacles.push([tp.x-w/2,tp.y-11,tp.x+w/2,tp.y+11]); } }
+    const list=story.beats[th.id];
+    // on the main plot, a stage with no beats is a hole in the story
+    if(ring===0 && list.length) for(let s=0;s<8;s++) if(!list.some(b=>stageOf(b.t)===s)){
+      const lp=P(s/8+1/16,ring,lvl===0?16:24); if(onScreen(lp)) specs.push(labelSpec(lp,1,'Empty stage','emptystg',850)); }
+    const fs=focusSpan();
+    if(lvl>0 && fs && fs.ring===ring) h+=`<path d="${arcPath(fs.t1,fs.t2,ring)}" fill="none" stroke="${col}" stroke-width="44" opacity=".1"/>`;
+    const gapT=px=>px/(2*Math.PI*Math.max(r,1)), bw= lvl===0? 5 : 15+7*sep();
+    // BEATS are stretches of the thread: bands that tile their stage, back to back
+    for(const b of list){
+      const e=spanEnd(b), g=gapT(lvl===0?1.5:2.5), sel=selected===b.id, hov=hoverId===b.id, mid=(b.t+e)/2;
+      shown.set(b.id,P(mid,ring));
+      if(lvl===0){ h+=`<path d="${arcPath(b.t+g,e-g,ring)}" fill="none" stroke="${col}" stroke-width="5" opacity="${sel?.95:.6}"/>`; continue; }
+      h+=`<path class="beatband ${sel?'sel':''} ${hov?'hov':''}" d="${arcPath(b.t+g,e-g,ring)}" stroke="${col}" stroke-width="${bw.toFixed(1)}"/>`;
+      if(sel) for(const o of [-1,1]) h+=`<path d="${arcPath(b.t+g,e-g,ring,o*bw/2)}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+      if(isTurn(b)){ const q=P(e-gapT(12),ring);   // the turn: a chevron at the end of the last beat in a stage
+        beatsSvg+=`<path class="turn ${dc}" d="M-3,-6 L3,0 L-3,6" stroke="${col}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(${(q.a*180/Math.PI+90).toFixed(1)})" pointer-events="none"/>`; }
+      const lp=P(mid,ring,ldir*(bw/2+9));   // beat titles on the open side of the ring; scene labels go on the other side
+      if(onScreen(lp)){ const prio= sel||hov? 1000 : pr+(lvl===1?150:90);
+        specs.push(wrapSpec(lp,ldir,b.title||'untitled beat',28,sel?7:4,`bandl ${b.title?'':'empty'}`,prio, dim&&prio<1000?'opacity=".35"':'')); }
+      if(lvl===2 && !b.children.length && !dim){ const lp2=P(mid,ring,bdir*(bw/2+9));
+        if(r*2*Math.PI*(e-b.t)>220 && onScreen(lp2)) specs.push(labelSpec(lp2,bdir,'No scenes yet · add them in the sidebar','bandnl',pr+5)); }
+    }
+    // SEAMS between beats carry the link. Inside a stage you can drag the seam; at a stage boundary the seam is a gate.
+    for(const b of list){
+      const n=nextSib(b); if(!n) continue;
+      const gate=isGate(b,n), e=spanEnd(b);
+      if(n.t-e>1e-6) h+=`<path d="${arcPath(e,n.t,ring)}" fill="none" stroke="${b.next?col:'#c0392b'}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".7"/>`;  // jumps over an empty stage
+      if(lvl===0 && !(ring===0 && gate)) continue;
+      const m=P(n.t,ring); if(!onScreen(m)) continue;
+      if(lvl>0 && !gate){ const a=P(n.t,ring,-bw/2-3), z=P(n.t,ring,bw/2+3);
+        beatsSvg+=`<line class="seamhit ${dc}" data-seam="${n.id}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${z.x.toFixed(1)}" y2="${z.y.toFixed(1)}"><title>Drag to move the seam between these two beats</title></line>`; }
+      chips+=`<g class="${dc}">${chip(m.x,m.y,b.next,`data-owner="${b.id}" ${gate?'':`data-seam="${n.id}"`}`,flashId===b.id,gate?'gate':'',gate?`The turn into Stage ${stageName(stageOf(n.t))}. `:'Drag to move the seam. ')}</g>`;
+      const w=chipW(b.next); obstacles.push([m.x-w/2,m.y-10,m.x+w/2,m.y+10]);
+    }
+    if(lvl===0){ h+=`<circle class="lanehit far" data-thread="${th.id}" cx="${c.x}" cy="${c.y}" r="${r}"><title>Click to zoom in here</title></circle></g>`; continue; }
+    h+=`<circle class="lanehit" data-thread="${th.id}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" style="stroke-width:${(bw+8).toFixed(1)}"/></g>`;
+    // SCENES are the moments inside a beat: the only points on the thread
+    if(lvl===2){ const D=flatten(list,1,[],[]);
+      for(let i=0;i<D.length-1;i++){ const a=D[i], b=D[i+1]; if(sameBeatScenes(a,b)) h+=`<path class="seg-l ${dc}" d="${arcPath(a.t,b.t,ring)}" stroke="${col}" stroke-width="2" opacity=".8" pointer-events="none"/>`; }
+      for(const s of D){
+        if(depthOf(s)!==2) continue;
+        const p=P(s.t,ring), sel=selected===s.id; shown.set(s.id,p);
+        if(!onScreen(p,40)) continue;
+        obstacles.push([p.x-7,p.y-7,p.x+7,p.y+7]);
+        beatsSvg+=`<g class="beat ${dc} ${sel?'sel':''}" data-id="${s.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><title>Scene: ${esc(s.title||'untitled')} · drag to move it within its beat</title><circle r="14" fill="transparent"/><circle class="selr" r="10"/><circle class="dot" r="6" fill="${col}"/></g>`;
+        const prio= sel||hoverId===s.id ? 1000 : pr+60;
+        specs.push(wrapSpec(P(s.t,ring,bdir*(bw/2+9)),bdir,s.title||'untitled scene',24,sel?7:4,`bl scene ${s.title?'':'empty'}`,prio, dim&&prio<1000?'opacity=".35"':''));
+      }
+    }
+  }
+  let xs='';
+  for(const x of story.cross){
+    const ea=visibleAncestor(x.from,shown), eb=visibleAncestor(x.to,shown);
+    if(!ea||!eb||ea===eb) continue;
+    const ends=[x.from,x.to,ea,eb], thA=threadOf.get(x.from), thB=threadOf.get(x.to);
+    const active= ends.includes(selected)||ends.includes(hoverId)||(focusThread&&(focusThread===thA||focusThread===thB));
+    const p=shown.get(ea), q=shown.get(eb), mx=(p.x+q.x)/2, my=(p.y+q.y)/2;
+    const cx2=mx+(c.x-mx)*.12, cy2=my+(c.y-my)*.12;
+    xs+=`<path class="xlink ${x.type?'':'weak'} ${active?'':'quiet'}" d="M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${cx2.toFixed(1)},${cy2.toFixed(1)} ${q.x.toFixed(1)},${q.y.toFixed(1)}" marker-end="url(#ah)"/>`;
+    if(active && Math.hypot(q.x-p.x,q.y-p.y)>70){ const hx=.25*p.x+.5*cx2+.25*q.x, hy=.25*p.y+.5*cy2+.25*q.y; chips+=chip(hx,hy,x.type,`data-cross="${x.id}"`,flashId===x.id); }
+  }
+  let veil=''; const fs=focusSpan();
+  if(fs && lvl>0){
+    const ld=fs.ring<0?-1:1, r0=rad(fs.ring), rin=Math.max(2,r0-(ld>0?70:320)), rout=r0+(ld>0?320:70);
+    const pad=Math.min(.004,(fs.t2-fs.t1)*.08);
+    veil=`<path d="M-10,-10 H${W+10} V${H+10} H-10 Z ${sector(fs.t1-pad,fs.t2+pad,rin,rout)}" fill="#f6f5f1" fill-rule="evenodd" opacity=".78" pointer-events="none"/>`;
+  }
+  world.innerHTML=back+h+xs+placeLabels(specs,obstacles)+beatsSvg+chips+tags+veil; renderPeek(lvl,rIn,rOut);
+  renderHere(); renderMini(); renderLadder();
+}
+// PEEK: hovering something clickable in the sidebar lights up what it points to on the map.
+// It lives in its own layer (#peekl) so it can fade in and out while the map re-renders underneath.
+let peek=null;   // {id} for a beat or scene, {stage} for a stage
+function peekSvg(pk,lvl,rIn,rOut){
+  if(!pk) return '';
+  let out='', at=null, col, label='';
+  if(pk.stage!=null){ const i=pk.stage; col=SCOL[i];
+    out+=`<path class="peek-stage" d="${sector(i/8,(i+1)/8,rIn,rOut)}" fill="${col}" stroke="${col}"/>`;
+    at=P(i/8+1/16,(story.threads.find(t=>t.ring===0)||story.threads[0]).ring); label=`Stage ${stageName(i)}`;
+  } else {
+    const it=byId.get(pk.id); if(!it) return '';
+    const th=story.threads.find(t=>t.id===threadOf.get(it.id)), ring=th.ring; col=TCOL[ring];
+    if(depthOf(it)===2){   // a scene: just its dot
+      const p=P(it.t,ring);
+      out+=`<circle class="peek-ring" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${lvl===2?12:8}" stroke="${col}"/>`;
+      if(lvl<2) out+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${col}"/>`;   // scene dots aren't drawn at this zoom
+      at=p; label=it.title||'untitled scene';
+    } else {               // a beat: a soft wash over its band
+      const bw= lvl===0? 5 : 15+7*sep(), e=spanEnd(it);
+      out+=`<path class="peek-band" d="${arcPath(it.t,e,ring)}" stroke="${col}" stroke-width="${(bw+10).toFixed(1)}"/>`;
+      for(const o of [-1,1]) out+=`<path class="peek-edge" d="${arcPath(it.t,e,ring,o*(bw/2+5))}" stroke="${col}"/>`;
+      at=P((it.t+e)/2,ring); label=it.title||'untitled beat';
+    }
+  }
+  // off screen? point to it from the edge of the visible map
+  const x1=30, x2=W-(document.body.classList.contains('panel')?360:0)-30, y1=40, y2=H-30;
+  if(at && (at.x<x1||at.x>x2||at.y<y1||at.y>y2)){
+    const cx=(x1+x2)/2, cy=(y1+y2)/2, dx=at.x-cx, dy=at.y-cy;
+    const s=Math.min(dx? (dx>0?x2-cx:x1-cx)/dx : 1e9, dy? (dy>0?y2-cy:y1-cy)/dy : 1e9);
+    const ex=cx+dx*s, ey=cy+dy*s, a=Math.atan2(dy,dx)*180/Math.PI, txt=trunc(label,34), w=txt.length*6.6+16;
+    const tx=Math.max(x1+w/2,Math.min(x2-w/2,ex-Math.cos(a*Math.PI/180)*(w/2+18))), ty=Math.max(y1+12,Math.min(y2-12,ey-Math.sin(a*Math.PI/180)*22));
+    out+=`<g class="peek-arrow"><path d="M-9,-8 L5,0 L-9,8 Z" fill="${col}" transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) rotate(${a.toFixed(1)})"/>
+      <rect x="${(tx-w/2).toFixed(1)}" y="${(ty-11).toFixed(1)}" width="${w.toFixed(1)}" height="22" rx="11" fill="${col}"/><text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle">${esc(txt)}</text></g>`;
+  }
+  return out;
+}
+// each highlight gets its own layer, so the old one fades out while the new one fades in
+const peekLayers=new Map();   // key -> {p, g, t}
+let peekArgs=[0,0,0];
+function renderPeek(lvl,rIn,rOut){ peekArgs=[lvl,rIn,rOut];
+  if(peek) setPeek(peek);   // just opened what was hovered? its highlight fades away
+  for(const L of peekLayers.values()) L.g.innerHTML=peekSvg(L.p,lvl,rIn,rOut); }
+const peekKey=p=> p? (p.stage!=null?'s'+p.stage:p.id) : null;
+function setPeek(p){
+  // no highlight for what you're already looking at: the open stage, beat, scene, or the beat on the scene board
+  if(p && (p.stage!=null? selected==='stage:'+p.stage : (p.id===selected || p.id===focusBeat))) p=null;
+  const k=peekKey(p); if(k===peekKey(peek)) return;
+  peek=p;
+  for(const [key,L] of peekLayers) if(key!==k && !L.t){   // fade out the others, then drop them
+    L.g.style.opacity=0; L.t=setTimeout(()=>{ L.g.remove(); peekLayers.delete(key); },260); }
+  if(!p) return;
+  let L=peekLayers.get(k);
+  if(L){ clearTimeout(L.t); L.t=0; }
+  else { const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.style.opacity=0;
+    document.getElementById('peekl').appendChild(g); L={p,g,t:0}; peekLayers.set(k,L);
+    g.innerHTML=peekSvg(p,...peekArgs); g.getBoundingClientRect(); }
+  L.g.style.opacity=1;
+}
+function clearPeek(){ peek=null; for(const L of peekLayers.values()){ clearTimeout(L.t); L.g.remove(); } peekLayers.clear(); }
+function visibleAncestor(id,shown){ let b=byId.get(id); while(b){ if(shown.has(b.id)) return b.id; b=parentOf.get(b.id);} return null; }
+
+function renderHere(){
+  const w=toW(W/2,H/2), dist=Math.hypot(w.x,w.y), el=document.getElementById('here'), L=LEVELS[level()][0];
+  if(level()===0||dist<R*.35){ el.innerHTML=`<b>${esc(story.title)}</b><span class="lvl">${L}</span>`; return; }
+  const i=stageOf(tFromAngle(Math.atan2(w.y,w.x)));
+  el.innerHTML=`<b>Stage ${stageName(i)}</b> — ${stageHead(i)? `<i>${esc(trunc(stageHead(i),60))}</i>` : HARMON[i][1]}<span class="lvl">${L}</span>`;
+}
+function renderMini(){
+  const m=document.getElementById('mini'), s=40/R, o=60;
+  const pts=[[0,0],[W,0],[W,H],[0,H]].map(([x,y])=>{ const w=toW(x,y); return `${(o+w.x*s).toFixed(1)},${(o+w.y*s).toFixed(1)}`; }).join(' ');
+  let h='';
+  for(let i=0;i<8;i++){ const a1=ang(i/8), a2=ang((i+1)/8), pt=a=>`${(o+40*Math.cos(a)).toFixed(1)},${(o+40*Math.sin(a)).toFixed(1)}`;
+    h+=`<path d="M${pt(a1)} A40,40 0 0 1 ${pt(a2)}" fill="none" stroke="${SCOL[i]}" stroke-width="${selStage()===i?7:5}" opacity="${selStage()===i?.9:.45}"/>`; }
+  h+=`<polygon points="${pts}" fill="rgba(47,91,211,.12)" stroke="#2f5bd3" stroke-width="1.2" stroke-linejoin="round"/>`;
+  m.innerHTML=h;
+}
+function renderLadder(){
+  const l=level(), el=document.getElementById('ladder');
+  if(!el.children.length) el.innerHTML=LEVELS.map(([n,d],i)=>`<button data-lvl="${i}" title="${n}: ${d}">${n}<small>${d}</small></button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===l));
+}
+
+/* ================= chrome ================= */
+function weakList(){
+  const out=[];
+  for(const th of story.threads) for(const b of story.beats[th.id]) if(linkedNext(b) && !b.next) out.push({b});
+  story.cross.filter(x=>!x.type).forEach(x=>out.push({x}));
+  return out;
+}
+function linkTotal(){ let n=story.cross.length; for(const th of story.threads) for(const b of story.beats[th.id]) if(linkedNext(b)) n++; return n; }
+function renderBar(){
+  const ss=selStage();
+  document.getElementById('stages').innerHTML=HARMON.map((s,i)=>`<button data-stage="${i}" class="${ss===i?'on':''}" style="box-shadow:inset 0 -3px 0 ${SCOL[i]}${ss===i?'':'88'}" title="Stage ${i+1} · ${s[0]}: ${s[1]}">${i+1}</button>`).join('');
+  document.getElementById('threads').innerHTML=story.threads.map(t=>`<button class="th ${focusThread===t.id?'on':''}" data-th="${t.id}" title="Click to focus · double-click to rename${t.ring===0?'':' · right-click to remove'}"><span class="letter" style="background:${TCOL[t.ring]}">${letterOf(t)}</span>${esc(t.name)}</button>`).join(' ');
+  document.getElementById('addThread').style.display= story.threads.length>=3?'none':'';
+  const weak=weakList().length, total=linkTotal();
+  const w=document.getElementById('weak');
+  w.className= weak?'bad':'ok';
+  w.textContent= weak? `${weak} weak link${weak>1?'s':''} · ${total-weak}/${total} move the story →` : `All ${total} links move the story ✓`;
+  const u=document.getElementById('undo'); u.disabled=!undoStack.length; u.style.opacity=undoStack.length?1:.4;
+}
+const word=t=> t? `<span class="cw ${t==='but'?'but':''}">${t}</span>` : `<span class="cw weak">and then</span>`;
+function renderRead(){
+  const th=thread(focusThread)||story.threads[0], lvl=level();
+  const D=lvl===0? story.beats[th.id] : flatten(story.beats[th.id],1,[],[]);
+  let h=`<span class="letter sm" style="background:${TCOL[th.ring]};margin-right:6px;vertical-align:-3px">${letterOf(th)}</span><span class="k">${esc(th.name)} · ${LEVELS[lvl][0].toLowerCase()} level</span>`;
+  if(!D.length) h+='<span class="empty">Nothing on this thread yet. Open a stage and use + Add beat.</span>';
+  D.forEach((b,i)=>{
+    if(i===0) h+=`<span class="stgm" data-stage="${stageOf(b.t)}">${stageName(stageOf(b.t))}</span>`;
+    else { const a=D[i-1];
+      if(sameBeatScenes(a,b)) h+='<span class="dotsep">·</span>';
+      else { const own=linkOwner(a,b);
+        if(own) h+=word(own.next);
+        else h+='<span class="dotsep">·</span>';
+        if(own && isGate(own,nextSib(own))){ const j=stageOf(b.t); h+=`<span class="stgm" data-stage="${j}" style="border-color:${SCOL[j]}">${stageName(j)}</span>`; } } }
+    h+=`<span class="b" data-id="${b.id}">${esc(b.title||'untitled')}</span>`;
+  });
+  document.getElementById('read').innerHTML=h;
+}
+function all(){ render(); renderBar(); renderRead(); renderPanel(); }
+
+/* ================= panel ================= */
+const WEAK=/^\s*(and then|and|then|next|after that|later|meanwhile|also)\b/i;
+// a state verb in the first few words ("She aches to...", "Wren keeps the...", "Lost among...") suggests a stage headline rather than a beat
+const STATE=/^\s*(?:\S+\s+){0,3}?(is|are|was|were|feels?|wants?|wishes|aches?|longs?|yearns?|keeps?|lives?|loves?|hates?|fears?|needs?|dreams?|hopes?|knows?|believes?|seems?|misses|lost|alone|stuck|trapped)\b/i;
+function segHTML(attr,v){
+  v=v||'';
+  return `<div class="seg" ${attr}>${[['therefore','therefore'],['but','but'],['','and then']].map(([k,t])=>`<button data-v="${k}" class="${v===k?'on':''} ${k==='but'?'but':''} ${k?'':'weak'}">${t}</button>`).join('')}</div>`;
+}
+function connHTML(owner,label,other,gate=false){
+  return `<div class="conn ${gate?'stage':''} ${owner.next?'':'weak'}"><div class="who">${label} ${jumpHTML(other)}</div>${segHTML(`data-owner="${owner.id}"`,owner.next)}</div>`;
+}
+// a beat or scene named in the sidebar: click to go there
+const jumpHTML=o=>`<a href="#" class="jump" data-jump="${o.id}" title="Go to this ${KIND(depthOf(o)).toLowerCase()}">${esc(o.title||'untitled')}<span class="jarr">→</span></a>`;
+const stageTag=j=>`<span class="stgtag" data-gostage="${j}" title="Go to Stage ${stageName(j)}" style="border-color:${SCOL[j]}">${stageName(j)}</span>`;
+// the sidebar takes on the colour of whatever it's showing: a beat or scene -> its thread; a stage -> the stage
+function themePanel(col){ const s=document.getElementById('panel').style; s.setProperty('--tc',col); s.setProperty('--tc-soft',col+'14'); s.setProperty('--tc-mid',col+'66'); }
+
+/* ---------- shared building blocks: every level of the sidebar is built from these, in the same order ----------
+   header (breadcrumb + previous/next)  ->  what it is  ->  its title  ->  WHERE IT SITS (before / this / after)  ->  INSIDE  ->  notes  */
+function headHTML(i,beat,scene,last,prev,next,closeAct='close'){
+  const parts=[{label:'Story',attr:'data-crumb="story"'},{label:stageName(i),attr:`data-gostage="${i}"`,col:SCOL[i]}];
+  if(beat) parts.push({label:beat.title||'untitled beat',attr:`data-jump="${beat.id}"`,col:TCOL[ringOf(beat.id)]});
+  if(scene) parts.push({label:scene.title||'untitled scene',attr:'',col:TCOL[ringOf(scene.id)]});
+  if(last) parts.push({label:last});
+  const cr=parts.map((p,k)=>{ const dot=p.col?`<span class="cdot" style="background:${p.col}"></span>`:'', cur=k===parts.length-1;
+    return (k?'<span class="csep">›</span>':'')+(cur? `<span class="cur" title="${esc(p.label)}">${dot}${esc(trunc(p.label,30))}</span>` : `<a href="#" ${p.attr} title="${esc(p.label)}">${dot}${esc(trunc(p.label,22))}</a>`); }).join('');
+  const step=(o,ch)=> o? `<button ${o.attr} title="${esc(o.tip)}">${ch}</button>` : `<button disabled>${ch}</button>`;
+  return `<div class="phead"><nav class="crumbs">${cr}</nav><div class="stepper">${step(prev,'‹')}${step(next,'›')}</div><button class="xbtn" data-act="${closeAct}" title="Close (Esc)">×</button></div>`;
+}
+const kindRow=(kind,extra='',def='')=>`<div class="kindrow"><span class="kind">${kind}</span>${extra}</div>${def?`<div class="def">${def}</div>`:''}`;
+const threadChip=th=>`<span class="thname"><span class="letter sm" style="background:${TCOL[th.ring]}">${letterOf(th)}</span>${esc(th.name)}</span>`;
+// the flow: a short vertical road with whatever comes before, THIS, and whatever comes after
+const fNode=(attr,kind,title,sub='',arrow='',style='')=>`<a href="#" class="fnode" ${attr} ${style?`style="${style}"`:''}><span class="fk">${kind}</span><span class="ft">${title}</span>${sub?`<span class="fsub">${sub}</span>`:''}${arrow?`<span class="jarr">${arrow}</span>`:''}</a>`;
+const fCur=(kind,title,sub='',ids=['',''])=>`<div class="fnode cur"><span class="fk">${kind}</span><span class="ft" ${ids[0]?`id="${ids[0]}"`:''}>${title}</span>${sub||ids[1]?`<span class="fsub" ${ids[1]?`id="${ids[1]}"`:''}>${sub}</span>`:''}</div>`;
+const fNone=t=>`<div class="fnode none">${t}</div>`;
+const fPlain=()=>`<div class="flink plain"><div class="fline"></div></div>`;
+const fThread=(note='')=>`<div class="flink thread"><div class="fline"></div>${note?`<div class="fbody"><div class="fgate">${note}</div></div>`:''}</div>`;
+const fSeg=(owner,note='')=>`<div class="flink ${owner.next?'':'weak'}"><div class="fline"></div><div class="fbody">${note?`<div class="fgate">${note}</div>`:''}${segHTML(`data-owner="${owner.id}"`,owner.next)}</div></div>`;
+const flow=(before,mid1,cur,mid2,after)=>`<h4>Where it sits</h4><div class="flow">${before}${mid1}${cur}${mid2}${after}</div>`;
+const mainThread=()=>story.threads.find(t=>t.ring===0);
+// The link between two stages isn't stored anywhere: it IS the main plot's turn, the last beat of stage a, carrying the story into stage a+1.
+function stageTurn(a){
+  const M=mainThread(), inA=M? story.beats[M.id].filter(b=>stageOf(b.t)===a) : [], last=inA[inA.length-1];
+  if(!last) return {why:`No turn yet: the main plot has no beats in ${HARMON[a][0]}`};
+  const n=nextSib(last);
+  if(!n) return {why:`No turn yet: the main plot stops in ${HARMON[a][0]}`};
+  if(stageOf(n.t)!==a+1) return {why:`No turn yet: the main plot skips ${HARMON[a+1][0]}`};
+  return {owner:last};
+}
+// between two stage cards: the turn's therefore/but, which you can change right here; hover to see the beat on the map
+function fTurn(a){
+  const T=stageTurn(a);
+  if(!T.owner) return `<div class="flink weak turnmiss"><div class="fline"></div><div class="fbody"><div class="fgate">${T.why}</div></div></div>`;
+  const o=T.owner;
+  return `<div class="flink ${o.next?'':'weak'}" data-peek="${o.id}" title="The turn: ${esc(o.title||'untitled beat')}"><div class="fline"></div><div class="fbody"><div class="fgate">The turn</div>${segHTML(`data-owner="${o.id}"`,o.next)}</div></div>`;
+}
+
+function renderPanel(){
+  const Pn=document.getElementById('panel');
+  if(focusBeat && byId.get(focusBeat)){ document.body.classList.add('panel'); themePanel(TCOL[ringOf(focusBeat)]); Pn.innerHTML=boardHTML(byId.get(focusBeat)); return; }
+  if(isStageSel()){ document.body.classList.add('panel'); themePanel(SCOL[selStage()]); Pn.innerHTML=stageHTML(selStage()); Pn.querySelectorAll('textarea.grow').forEach(autoGrow); return; }
+  const b=selected && byId.get(selected);
+  document.body.classList.toggle('panel',!!b);
+  if(!b) return;
+  themePanel(TCOL[ringOf(b.id)]);
+  Pn.innerHTML= depthOf(b)===1? beatHTML(b) : sceneHTML(b);
+  Pn.querySelectorAll('textarea.grow').forEach(autoGrow);
+}
+function autoGrow(t){ t.style.height='auto'; t.style.height=t.scrollHeight+2+'px'; }   // the title box grows to fit the whole line
+function stepFor(o){ return o? {attr:`data-jump="${o.id}"`,tip:o.title||'untitled'} : null; }
+
+/* ---------- STAGE ---------- */
+function stageHTML(i){
+  const sp=i>0?{attr:`data-gostage="${i-1}"`,tip:`Stage ${stageName(i-1)}`}:null, sn=i<7?{attr:`data-gostage="${i+1}"`,tip:`Stage ${stageName(i+1)}`}:null;
+  let h=headHTML(i,null,null,null,sp,sn);
+  h+=kindRow(`Stage ${i+1} of 8`,'',DEF.stage);
+  h+=`<h3>${HARMON[i][0]}</h3><div class="guide"><b>${HARMON[i][1]}.</b> ${HARMON[i][2]}</div>`;
+  h+=`<h4>Headline</h4><textarea class="title grow" data-stagehead="${i}" rows="1" placeholder="What is true in this stage of your story?">${esc((story.stageHeads||[])[i]||'')}</textarea>`;
+  h+=`<div class="hint2">A state, not an event, e.g. <i>She aches to see the mainland.</i> The beats below are what happens.</div>`;
+  // where it sits: the stage before, this stage, the stage after. Between them, the main plot's turn decides therefore or but.
+  const stNode=(j,kind,arrow)=>fNode(`data-gostage="${j}"`,`${kind} · Stage ${j+1}`,HARMON[j][0],stageHead(j)?`<i>${esc(stageHead(j))}</i>`:'',arrow,`border-left:4px solid ${SCOL[j]}`);
+  h+=flow(
+    i>0? stNode(i-1,'Before','↑') : fNone('The story opens here.'),
+    i>0? fTurn(i-1) : fPlain(),
+    fCur(`This stage · ${i+1} of 8`,HARMON[i][0],stageHead(i)?`<i>${esc(stageHead(i))}</i>`:'',['','stagecur']),
+    i<7? fTurn(i) : fPlain(),
+    i<7? stNode(i+1,'After','↓') : fNone('The circle closes here.'));
+  // inside: the beats of each thread in this stage, as a little numbered thread with its links
+  h+=`<h4>Beats in this stage</h4>`;
+  for(const th of story.threads){
+    const all_=story.beats[th.id], bs=all_.filter(b=>stageOf(b.t)===i), tc=TCOL[th.ring];
+    h+=`<div class="thgroup" style="--tc:${tc};--tc-soft:${tc}14;--tc-mid:${tc}66">${threadChip(th)}`;
+    const pin= bs[0]&&prevSib(bs[0]), nout= bs.length&&nextSib(bs[bs.length-1]);
+    if(bs.length){
+      h+=`<ol class="scenes">`;
+      if(pin) h+=`<li class="edge" data-goto="${pin.id}" title="Go to the beat that leads in"><span class="sdot ghost">↑</span><span class="stitle">${esc(trunc(pin.title||'untitled',34))}</span>${word(pin.next)}</li>`;
+      bs.forEach((b,j)=>{
+        h+=`<li data-goto="${b.id}" title="Go to this beat"><span class="sdot">${j+1}</span><span class="stitle ${b.title?'':'empty'}">${esc(b.title||'untitled beat')}</span>${j===bs.length-1&&i<7?`<span class="turnpill" title="The turn: carries the story into the next stage">turn</span>`:''}${b.children.length?`<span class="scount">${b.children.length} sc</span>`:''}<span class="jarr">→</span></li>`;
+        if(j<bs.length-1 || nout) h+=`<li class="sconn">${word(b.next)}</li>`;
+      });
+      if(nout) h+=`<li class="edge" data-goto="${nout.id}" title="Go to the beat it leads into"><span class="sdot ghost">↓</span><span class="stitle">${esc(trunc(nout.title||'untitled',34))}</span><span class="scount">Stage ${stageOf(nout.t)+1}</span></li>`;
+      h+=`</ol>`;
+    } else h+=`<div class="scenes-empty">${th.ring===0&&all_.length?'This stage is empty on the main plot, so the story jumps straight over it.':'No beats here yet.'}</div>`;
+    h+=`<button class="addbeat" data-addbeat="${th.id}">+ Add beat</button></div>`;
+  }
+  h+=`<h4>Notes</h4><textarea data-stagenote="${i}" placeholder="What has to be true by the end of this stage? What's the feeling?">${esc(story.stageNotes[i]||'')}</textarea>`;
+  return h;
+}
+
+/* ---------- BEAT ---------- */
+function beatHTML(b){
+  const th=thread(threadOf.get(b.id)), i=stageOf(b.t), lp=linkedPrev(b), ln=linkedNext(b);
+  let h=headHTML(i,null,null,b.title||'untitled beat',stepFor(lp),stepFor(ln));
+  h+=kindRow('Beat',threadChip(th),DEF.beat);
+  if(stageHead(i)) h+=`<div class="stagectx" style="border-color:${SCOL[i]}" data-gostage="${i}" title="The headline of this stage: what is true here">${esc(stageHead(i))}</div>`;
+  h+=`<h4>What happens</h4><textarea class="title grow" id="pt" rows="1" placeholder="One line: something that happens">${esc(b.title)}</textarea>`;
+  h+=`<div class="warn ${WEAK.test(b.title)?'on':''}" id="pw">This opens like “and then”. Make it a consequence (therefore) or a complication (but).</div>`;
+  h+=`<div class="nudge ${STATE.test(b.title)?'on':''}" id="pst">This reads like a state more than an event. States belong in the <a href="#" data-gostage="${i}">stage headline</a>; a beat is something that happens. What does someone <i>do</i> here, or what happens to them?</div>`;
+  const node=(o,kind,arrow)=>fNode(`data-jump="${o.id}"`,`${kind} · Stage ${stageName(stageOf(o.t))}`,esc(o.title||'untitled beat'),'',arrow);
+  h+=flow(
+    lp? node(lp,'Before','↑') : fNone(i>0?'Nothing comes before this on its thread yet.':'The opening beat of the story.'),
+    lp? fSeg(lp, isGate(lp,b)?`The turn into ${stageTag(i)}`:'') : fPlain(),
+    fCur(`This beat${isTurn(b)?' · the turn of this stage':''}`,esc(b.title||'untitled beat'),'',['flowcur','']),
+    ln? fSeg(b, isGate(b,ln)?`The turn into ${stageTag(stageOf(ln.t))}`:'') : fPlain(),
+    ln? node(ln,'After','↓') : fNone(i<7?`Nothing follows this yet. Add a beat in Stage ${stageName(i+1)}.`:'The closing beat of the story.'));
+  if(isTurn(b)) h+=`<div class="turnnote"><b>This is the turn of Stage ${stageName(i)}.</b> It has to carry the story into Stage ${stageName(i+1)}: ${HARMON[i+1][1].toLowerCase()}.</div>`;
+  h+=`<h4>Scenes in this beat</h4>`;
+  if(b.children.length){
+    h+=`<ol class="scenes">${b.children.map((s,j)=>`<li data-goto="${s.id}" title="Go to this scene"><span class="sdot">${j+1}</span><span class="stitle ${s.title?'':'empty'}">${esc(s.title||'untitled scene')}</span><span class="jarr">→</span></li>`).join('')}</ol>`;
+    h+=`<div class="row"><button class="btn-p" data-act="zoom">Open scene board →</button><button data-act="addscene-out">+ Add scene</button></div>`;
+  } else h+=`<div class="scenes-empty">No scenes yet. ${DEF.scene}<div class="row"><button class="btn-p" data-act="zoom">Break into scenes →</button></div></div>`;
+  h+=acrossHTML(b);
+  h+=`<h4>Notes</h4><textarea id="pn" placeholder="What changes here, and why does it matter?">${esc(b.notes)}</textarea>`;
+  h+=`<div class="row"><button class="btn-d" data-act="del">Delete beat</button></div>`;
+  return h;
+}
+
+/* ---------- SCENE ---------- */
+function sceneHTML(s){
+  const par=parentOf.get(s.id), th=thread(threadOf.get(s.id)), i=stageOf(s.t), sib=par.children, k=sib.indexOf(s);
+  const ps=sib[k-1]||null, ns=sib[k+1]||null, nb=linkedNext(par);
+  let h=headHTML(i,par,null,s.title||'untitled scene',stepFor(ps),stepFor(ns));
+  h+=kindRow(`Scene ${k+1} of ${sib.length}`,threadChip(th),DEF.scene);
+  h+=`<h4>What happens</h4><textarea class="title grow" id="pt" rows="1" placeholder="One line: what we see">${esc(s.title)}</textarea>`;
+  h+=`<div class="warn ${WEAK.test(s.title)?'on':''}" id="pw">This opens like “and then”. Make it a consequence (therefore) or a complication (but).</div>`;
+  // scenes inside a beat run on a plain thread (no therefore/but); at the edges, the flow shows the beat it opens and where the beat hands off
+  h+=flow(
+    ps? fNode(`data-jump="${ps.id}"`,`Before · Scene ${k}`,esc(ps.title||'untitled scene'),'','↑')
+      : fNode(`data-jump="${par.id}"`,'Opens the beat',esc(par.title||'untitled beat'),'','↑'),
+    fThread(),
+    fCur(`This scene · ${k+1} of ${sib.length}`,esc(s.title||'untitled scene'),'',['flowcur','']),
+    ns? fThread() : nb? fThread(`End of the beat, ${word(par.next)}${isGate(par,nb)?` into ${stageTag(stageOf(nb.t))}`:''}`) : fPlain(),
+    ns? fNode(`data-jump="${ns.id}"`,`After · Scene ${k+2}`,esc(ns.title||'untitled scene'),'','↓')
+      : nb? fNode(`data-jump="${nb.id}"`,`Next beat · Stage ${stageName(stageOf(nb.t))}`,esc(nb.title||'untitled beat'),'','↓') : fNone('The last scene of the story.'));
+  h+=acrossHTML(s);
+  h+=`<h4>Notes</h4><textarea id="pn" placeholder="What do we see? Who wants what in this scene?">${esc(s.notes)}</textarea>`;
+  h+=`<div class="row"><button class="btn-p" data-act="board">Open scene board →</button><button class="btn-d" data-act="del">Delete scene</button></div>`;
+  return h;
+}
+function acrossHTML(b){
+  const xs=story.cross.filter(x=>x.from===b.id||x.to===b.id);
+  let h=`<h4>Across threads</h4>`;
+  for(const x of xs){ const out=x.from===b.id, o=byId.get(out?x.to:x.from);
+    h+=`<div class="xl">${out?'→':'←'} <span title="${esc(o.title)}"><span class="sw" style="background:${TCOL[ringOf(o.id)]};margin-right:5px"></span>${jumpHTML(o)}</span>
+      <select data-cross="${x.id}"><option value="" ${!x.type?'selected':''}>and then</option><option value="therefore" ${x.type==='therefore'?'selected':''}>therefore</option><option value="but" ${x.type==='but'?'selected':''}>but</option></select>
+      <button data-delx="${x.id}" title="Remove link">×</button></div>`; }
+  return h+`<div class="row"><button data-act="link">+ Connect to another thread</button></div>`;
+}
+
+/* ---------- SCENE BOARD (all the scenes of one beat) ---------- */
+function boardHTML(b){
+  const th=thread(threadOf.get(b.id)), i=stageOf(b.t), S_=b.children;
+  let h=headHTML(i,b,null,'Scene board',stepFor(linkedPrev(b)),stepFor(linkedNext(b)),'done');
+  h+=kindRow('Scene board',threadChip(th),DEF.scene);
+  h+=`<h4>Beat</h4><input class="title" data-edit="${b.id}" data-f="title" value="${esc(b.title)}" placeholder="What is this beat?">`;
+  h+=`<h4>Scenes, in order</h4><div class="board">`;
+  S_.forEach((s,j)=>{
+    if(j) h+=`<div class="plainlink"></div>`;
+    h+=`<div class="card ${selected===s.id?'sel':''}" data-card="${s.id}">
+      <div class="cardh"><span><span class="sdot sm">${j+1}</span>Scene ${j+1}</span><button class="del" data-dels="${s.id}" title="Delete scene">×</button></div>
+      <input data-edit="${s.id}" data-f="title" value="${esc(s.title)}" placeholder="${j===0?'How does this beat open?':'What happens next?'}">
+      <textarea data-edit="${s.id}" data-f="notes" rows="2" placeholder="Who wants what here? What changes by the end?">${esc(s.notes)}</textarea></div>`;
+  });
+  h+=`<button class="addscene" data-act="addscene">+ Add scene</button>`;
+  h+=`</div><div class="row"><button class="btn-p" data-act="done">Done</button></div>`;
+  h+=`<div class="hint2" style="margin-top:14px">Tip: drag scenes along the highlighted beat to change when they happen.</div>`;
+  return h;
+}
+function enterFocus(b){
+  focusBeat=b.id; focusThread=null;
+  if(!b.children.length){ addScene(b,true); }
+  else { selected=b.children[0].id; all(); }
+  flyToSpan(b.t-.003,spanEnd(b)+.003,LOD[2]+.6,9);
+  setTimeout(()=>focusCard(selected),60);
+}
+function exitFocus(){ const id=focusBeat; focusBeat=null; selected=id; all(); }
+function focusCard(id){ const inp=document.querySelector(`#panel .card[data-card="${id}"] input`); if(inp){ inp.focus(); inp.scrollIntoView({block:'nearest'}); } }
+function addScene(b,quiet){
+  snap(); const end=spanEnd(b), last=b.children[b.children.length-1];
+  const t= last? last.t+(end-last.t)*.5 : b.t+(end-b.t)*.15;
+  if(last && end-last.t<.003){ undoStack.pop(); toast('No room left in this beat. Drag scenes closer together, or move the next beat.'); return; }
+  const s=B(Math.min(t,end-.0008),''); b.children.push(s); selected=s.id; changed();
+  if(!quiet) toast('Scene added');
+  setTimeout(()=>focusCard(s.id),30);
+}
+function select(id,noPan=false){
+  if(focusBeat && !String(id).startsWith('stage:')){ const p=parentOf.get(id); if(p && p.id===focusBeat){ selected=id; render(); document.querySelectorAll('#panel .card').forEach(c=>c.classList.toggle('sel',c.dataset.card===id)); focusCard(id); return; } }
+  focusBeat=null;
+  selected=id; renderPanel(); render(); renderBar();
+  if(String(id).startsWith('stage:')||noPan) return;
+  setTimeout(()=>{ const b=byId.get(id); if(!b) return; measure(); const p=P(b.t,ringOf(id)); if(p.x<60||p.x>W-60||p.y<60||p.y>H-60) flyTo(R*Math.cos(p.a),R*Math.sin(p.a),cam.k,400); },260);
+}
+// clicking a beat opens it AND flies in until its whole stretch of the thread (and its scenes) fills the view
+function selectBeat(id){
+  const b=byId.get(id); if(!b) return;
+  if(focusBeat && parentOf.get(id)?.id===focusBeat){ select(id); return; }
+  const host= depthOf(b)===1? b : parentOf.get(id);   // a scene: frame the beat it lives in
+  select(id,true);
+  const t2=spanEnd(host), pad=Math.max(.002,(t2-host.t)*.06);
+  flyToSpan(host.t-pad,t2+pad,LOD[2]+.6,9);}
+function selectStage(i,fly=true){ select('stage:'+i); if(fly) flyToStage(i); }
+
+/* ================= edits ================= */
+function changed(){ reindex(); save(); all(); }
+let toastT;
+function toast(msg){ document.getElementById('toastMsg').textContent=msg; const t=document.getElementById('toast'); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(hideToast,4000); }
+function hideToast(){ document.getElementById('toast').classList.remove('on'); }
+// the beat whose stretch of the thread covers time t (null in an empty stage)
+function hostBeat(thId,t){ let h=null; for(const b of story.beats[thId]) if(b.t<=t) h=b; return h && t<spanEnd(h) ? h : null; }
+const MINW=.006;   // narrowest a beat can be, as a fraction of the circle
+// beats tile the stage, so adding one SPLITS the beat that was there: the later scenes go with the new beat
+function insertBeat(thId,t){
+  const list=story.beats[thId], host=hostBeat(thId,t);
+  if(host && (t-host.t<MINW || spanEnd(host)-t<MINW)) return null;
+  const nb=B(host? t : stageOf(t)/8,''); let prev=null; for(const b of list) if(b.t<=t) prev=b;
+  if(prev){ nb.next=prev.next; prev.next=null; }
+  if(host){ nb.children=host.children.filter(c=>c.t>=t); host.children=host.children.filter(c=>c.t<t); }
+  list.push(nb); return nb;
+}
+function addAt(thId,t){
+  snap();
+  const {list,parent,d}=insertTarget(thId,t), host= d===1? hostBeat(thId,t) : null;
+  if(focusBeat && (!parent || parent.id!==focusBeat)) focusBeat=null;
+  let nb;
+  if(d===1){ nb=insertBeat(thId,t); if(!nb){ undoStack.pop(); toast('Too close to the edge of a beat. Double-click nearer the middle to split it.'); return; } }
+  else { nb=B(t,''); list.push(nb); }
+  selected=nb.id; changed();
+  toast(d===2? `Scene added to “${trunc(parent.title||'untitled',24)}”` : host? `Split “${trunc(host.title||'untitled',24)}” here` : `Beat added to Stage ${stageName(stageOf(t))}`);
+  setTimeout(()=>{ if(focusBeat) focusCard(nb.id); else { const i=document.getElementById('pt'); if(i) i.focus(); } },30);
+}
+function addBeatInStage(thId,i){
+  const inStage=story.beats[thId].filter(b=>stageOf(b.t)===i), last=inStage[inStage.length-1], end=(i+1)/8;
+  const t= last? last.t+(end-last.t)*.5 : i/8;   // split the last beat in half, or fill an empty stage
+  snap(); const nb=insertBeat(thId,t);
+  if(!nb){ undoStack.pop(); toast('No room left in this stage. Drag a seam to make the last beat wider.'); return; }
+  changed(); select(nb.id); toast(last? `Split “${trunc(last.title||'untitled',24)}” in two` : `Beat added to Stage ${stageName(i)}`);
+  if(level()<1) flyToStage(i);
+  setTimeout(()=>{ const inp=document.getElementById('pt'); if(inp) inp.focus(); },30);
+}
+// drag the seam between two beats in a stage: one grows, the other shrinks; scenes stay where they are
+function moveSeam(n,t){
+  const p=prevSib(n); if(!p) return;
+  const lo=Math.max(p.t+MINW, ...p.children.map(c=>c.t+.002)), hi=Math.min(spanEnd(n)-MINW, ...n.children.map(c=>c.t-.002));
+  if(hi>=lo) n.t=Math.min(hi,Math.max(lo,t));
+}
+function delBeat(b){
+  snap(); const n=allDesc(b).length;
+  const s=sibs(b), i=s.indexOf(b), prev=s[i-1];
+  if(prev && depthOf(b)===1) prev.next= b.next;  // keep the chain unbroken
+  s.splice(i,1); selected=null; changed();
+  toast(`Deleted${n?` with ${n} scene${n>1?'s':''}`:''}`);
+}
+// beats slide only within their stage; scenes only within their beat; nothing passes its neighbours
+function moveItem(b,t){
+  const prev=prevSib(b), next=nextSib(b), par=parentOf.get(b.id), desc=allDesc(b);
+  const maxD=desc.length? Math.max(...desc.map(x=>x.t)) : b.t;
+  let lo,hi;
+  if(!par){ const s=stageOf(b.t); lo=Math.max(s/8+.004, prev?prev.t+.002:0); hi=Math.min((s+1)/8-.004, next?next.t-.002:1)-(maxD-b.t); }
+  else { lo=(prev?prev.t:par.t)+.002; hi=spanEnd(b)-.002-(maxD-b.t); }
+  if(hi<lo) return;
+  const nt=Math.min(hi,Math.max(lo,t)), dt=nt-b.t;
+  b.t=nt; desc.forEach(x=>x.t+=dt);
+}
+const cycle=type=> !type?'therefore': type==='therefore'?'but' : null;
+let gapIdx=0;
+function nextWeak(){
+  const list=weakList(); if(!list.length) return;
+  const g=list[gapIdx++%list.length];
+  focusBeat=null;
+  if(g.b){ const n=nextSib(g.b); flashId=g.b.id; selected=g.b.id; flyToSpan(g.b.t,n.t,LOD[1]+.6,LOD[2]-.3); }
+  else { const a=byId.get(g.x.from), b=byId.get(g.x.to); flashId=g.x.id; selected=a.id; flyToSpan(Math.min(a.t,b.t),Math.max(a.t,b.t),Math.max(LOD[depthOf(a)],LOD[depthOf(b)])+.6); }
+  renderPanel(); renderBar(); setTimeout(()=>{ flashId=null; render(); },2400);
+}
+
+/* ================= input ================= */
+let drag=null, lastDown=null;
+const local=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+cv.addEventListener('pointerdown',e=>{
+  const [x,y]=local(e); hideGhost();
+  const beat=e.target.closest('.beat'), ch=e.target.closest('.chip'), lane=e.target.closest('.lanehit'), st=e.target.closest('[data-stage]'), sm=e.target.closest('[data-seam]');
+  drag={x0:x,y0:y,moved:false,cam:{...cam},beat:beat&&beat.dataset.id,chip:ch,seam:sm&&sm.dataset.seam,lane:lane&&lane.dataset.thread,far:lane&&lane.classList.contains('far'),stage:st?+st.dataset.stage:null};
+  lastDown={...drag,time:performance.now()};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  const [x,y]=local(e);
+  if(!drag){ updateGhost(e,x,y); return; }
+  if(!drag.moved && Math.hypot(x-drag.x0,y-drag.y0)>4){
+    drag.moved=true;
+    drag.retime=!!((drag.beat||drag.seam) && !linkFrom);
+    if(drag.retime) snap();
+  }
+  if(!drag.moved||(drag.chip&&!drag.seam)) return;
+  if(drag.retime){ if(drag.seam) moveSeam(byId.get(drag.seam),tAt(x,y)); else moveItem(byId.get(drag.beat),tAt(x,y)); render(); }
+  else { cv.classList.add('panning'); cam.x=drag.cam.x-(x-drag.x0)/cam.k; cam.y=drag.cam.y-(y-drag.y0)/cam.k; render(); }
+});
+cv.addEventListener('pointerup',e=>{
+  const d=drag; drag=null; cv.classList.remove('panning'); if(!d) return;
+  if(d.moved){ if(d.retime){ reindex(); save(); all(); } else renderRead(); return; }
+  if(d.chip){ snap(); const o=d.chip.dataset.owner, x=d.chip.dataset.cross;
+    if(o){ const b=byId.get(o); b.next=cycle(b.next); }
+    else { const c=story.cross.find(c=>c.id===x); c.type=cycle(c.type); }
+    changed(); return; }
+  if(d.stage!==null){ selectStage(d.stage); return; }
+  if(d.beat){
+    if(linkFrom){
+      if(threadOf.get(d.beat)===threadOf.get(linkFrom)){ toast('Pick something on a different thread'); return; }
+      snap(); story.cross.push({id:nid(),from:linkFrom,to:d.beat,type:null}); const f=linkFrom; setLink(null); selected=f; changed(); return; }
+    selectBeat(d.beat); return; }
+  if(d.lane && d.far){ const w=toW(d.x0,d.y0); flyTo(w.x,w.y,2.9*kFit); return; }
+  if(d.lane){ const host=hostBeat(d.lane,tAt(d.x0,d.y0)); if(host){
+    if(linkFrom){ if(threadOf.get(host.id)===threadOf.get(linkFrom)){ toast('Pick something on a different thread'); return; }
+      snap(); story.cross.push({id:nid(),from:linkFrom,to:host.id,type:null}); const f=linkFrom; setLink(null); selected=f; changed(); return; }
+    if(focusBeat===host.id) return;   // already working on this beat's scenes
+    selectBeat(host.id); return; } }
+  if(linkFrom){ setLink(null); return; }
+  if(!d.lane && selected && !focusBeat){ selected=null; renderPanel(); render(); renderBar(); }
+});
+
+cv.addEventListener('dblclick',e=>{   // double-click empty space to zoom in there
+  const [x,y]=local(e);
+  const d=lastDown && performance.now()-lastDown.time<600 ? lastDown : {};
+  if(d.beat||d.chip||d.lane||d.stage!=null) return;
+  const w=toW(x,y); flyTo(w.x,w.y,Math.min(cam.k*2,40*kFit));
+});
+// map hover uses the same highlight as hovering the item in the sidebar
+cv.addEventListener('mouseleave',()=>{ hideGhost(); setPeek(null); if(hoverId){ hoverId=null; render(); } });
+function hideGhost(){ ghostG.innerHTML=''; }
+function updateGhost(e,x,y){
+  const t=e.target.closest? e.target : null;
+  const dot=t&&t.closest('.beat'), stg=t&&t.closest('[data-stage]'), lane=t&&t.closest('.lanehit:not(.far)');
+  let p=null;
+  if(dot) p={id:dot.dataset.id};
+  else if(stg) p={stage:+stg.dataset.stage};
+  else if(lane && !(t.closest('.chip,.seamhit'))){ const host=hostBeat(lane.dataset.thread,tAt(x,y)); if(host) p={id:host.id}; }
+  setPeek(p);
+  const id=p&&p.id||null;
+  if(id!==hoverId){ hoverId=id; render(); }   // keeps the hovered item's label on top
+}
+let wz=null;
+cv.addEventListener('wheel',e=>{
+  e.preventDefault(); cancelAnimationFrame(anim); hideGhost();
+  const [mx,my]=local(e);
+  const dy=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?400:1);
+  const base= wz? wz.tk : cam.k;
+  const tk=Math.min(40*kFit,Math.max(.6*kFit,base*Math.exp(-Math.max(-160,Math.min(160,dy))*.0024)));
+  const running=!!(wz&&wz.running);
+  wz={tk,mx,my,w:toW(mx,my),running:true};
+  if(!running) requestAnimationFrame(wheelStep);
+},{passive:false});
+function wheelStep(){
+  if(!wz) return;
+  const lk=Math.log(cam.k), lt=Math.log(wz.tk), nl=lk+(lt-lk)*.2, done=Math.abs(lt-nl)<.003;
+  cam.k=Math.exp(done?lt:nl); cam.x=wz.w.x-(wz.mx-W/2)/cam.k; cam.y=wz.w.y-(wz.my-H/2)/cam.k; render();
+  if(done){ wz=null; renderRead(); } else requestAnimationFrame(wheelStep);
+}
+document.getElementById('mini').addEventListener('click',e=>{ const r=e.currentTarget.getBoundingClientRect(), s=R/40; const x=((e.clientX-r.left)/r.width*120-60)*s, y=((e.clientY-r.top)/r.height*120-60)*s; flyTo(x,y,Math.max(cam.k,2.9*kFit)); });
+document.getElementById('ladder').addEventListener('click',e=>{ const b=e.target.closest('[data-lvl]'); if(!b) return; const l=+b.dataset.lvl;
+  if(l===0) fit(); else { let x=cam.x,y=cam.y; if(level()===0||Math.hypot(x,y)<R*.35){ x=0; y=-R; } const a=Math.atan2(y,x); flyTo(R*Math.cos(a),R*Math.sin(a),(l===1?2.9:LOD[2]+1.2)*kFit); } });
+function setLink(id){ linkFrom=id; document.getElementById('mode').style.display=id?'block':'none'; }
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){ e.preventDefault(); undo(); return; }
+  if(e.key==='Escape'){ if(linkFrom) setLink(null); else if(typing) document.activeElement.blur(); else if(focusBeat) exitFocus(); else if(selected){ selected=null; renderPanel(); render(); renderBar(); } else fit(); }
+});
+
+document.getElementById('bar').addEventListener('click',e=>{
+  const s=e.target.closest('[data-stage]'); if(s){ selectStage(+s.dataset.stage); return; }
+  const t=e.target.closest('[data-th]'); if(t){ focusThread= focusThread===t.dataset.th? null : t.dataset.th; all(); return; }
+});
+document.getElementById('threads').addEventListener('dblclick',e=>{ const t=e.target.closest('[data-th]'); if(!t) return; const th=thread(t.dataset.th), n=prompt('Thread name',th.name); if(n){ snap(); th.name=n; changed(); } });
+document.getElementById('threads').addEventListener('contextmenu',e=>{ const t=e.target.closest('[data-th]'); if(!t) return; e.preventDefault(); const th=thread(t.dataset.th); if(th.ring===0) return; if(confirm(`Remove the thread “${th.name}” and everything on it?`)){ snap(); story.threads=story.threads.filter(x=>x!==th); delete story.beats[th.id]; if(focusThread===th.id) focusThread=null; changed(); toast('Thread removed'); } });
+document.getElementById('addThread').addEventListener('click',()=>{
+  const used=story.threads.map(t=>t.ring), ring=RINGS.find(r=>!used.includes(r)); if(ring===undefined) return;
+  const n=prompt('Name this thread (for example: the love story, the rival, a theme)', ring<0?'B plot':'C plot'); if(!n) return;
+  snap(); const id='T'+nid(); story.threads.push({id,name:n,ring}); story.beats[id]=[]; focusThread=id; changed();
+  if(kr()<2.6) flyTo(cam.x||0,cam.y||-R,2.9*kFit);
+});
+// sidebar → map: hovering a clickable beat, scene or stage lights it up on the map
+{ const pnl=document.getElementById('panel');
+  const target=el=>{ const n=el.closest('[data-jump],[data-goto],[data-card],[data-gostage],[data-peek]'); if(!n) return null;
+    if(n.dataset.gostage!=null) return {stage:+n.dataset.gostage};
+    const id=n.dataset.jump||n.dataset.goto||n.dataset.card||n.dataset.peek; return byId.has(id)? {id} : null; };
+  pnl.addEventListener('mouseover',e=>setPeek(target(e.target)));
+  pnl.addEventListener('mouseleave',()=>setPeek(null));
+  pnl.addEventListener('click',clearPeek,true);   // the panel is about to change: drop the peek before navigating
+}
+document.getElementById('fit').addEventListener('click',fit);
+document.getElementById('weak').addEventListener('click',nextWeak);
+document.getElementById('undo').addEventListener('click',undo);
+document.getElementById('toastUndo').addEventListener('click',undo);
+document.getElementById('new').addEventListener('click',()=>{ if(confirm('Start a blank story? You can undo this.')){ snap(); story=blank(); selected=null; focusBeat=null; focusThread=null; changed(); fit(); } });
+document.getElementById('sample').addEventListener('click',()=>{ if(confirm('Load the sample story? You can undo this.')){ snap(); story=sample(); selected=null; focusBeat=null; focusThread=null; changed(); fit(); } });
+document.getElementById('read').addEventListener('click',e=>{ const b=e.target.closest('.b[data-id]'); if(b){ selectBeat(b.dataset.id); return; } const s=e.target.closest('[data-stage]'); if(s) selectStage(+s.dataset.stage); });
+
+const PNL=document.getElementById('panel');
+PNL.addEventListener('click',e=>{
+  const sb=e.target.closest('.seg button');
+  if(sb){ snap(); const p=sb.parentElement;
+    byId.get(p.dataset.owner).next=sb.dataset.v||null;
+    changed(); return; }
+  const gs=e.target.closest('[data-gostage]'); if(gs){ e.preventDefault(); selectStage(+gs.dataset.gostage); return; }
+  const jp=e.target.closest('[data-jump]'); if(jp){ e.preventDefault(); selectBeat(jp.dataset.jump); return; }
+  if(e.target.closest('[data-crumb="story"]')){ e.preventDefault(); selected=null; focusBeat=null; all(); fit(); return; }
+  const a0=e.target.closest('[data-act]');
+  if(focusBeat){
+    const fb=byId.get(focusBeat);
+    const ds=e.target.closest('[data-dels]'); if(ds){ const s=byId.get(ds.dataset.dels); if(s){ snap(); const L=fb.children; L.splice(L.indexOf(s),1); selected=null; changed(); toast('Scene deleted'); } return; }
+    if(a0&&a0.dataset.act==='done'){ exitFocus(); return; }
+    if(a0&&a0.dataset.act==='addscene'){ addScene(fb); return; }
+    const card=e.target.closest('[data-card]'); if(card && card.dataset.card!==selected){ selected=card.dataset.card; render(); document.querySelectorAll('#panel .card').forEach(c=>c.classList.toggle('sel',c.dataset.card===selected)); }
+    return;
+  }
+  if(isStageSel()){
+    const ab=e.target.closest('[data-addbeat]'); if(ab){ addBeatInStage(ab.dataset.addbeat,selStage()); return; }
+    const g=e.target.closest('[data-goto]'); if(g){ selectBeat(g.dataset.goto); return; }
+    if(a0&&a0.dataset.act==='close'){ selected=null; all(); }
+    return;
+  }
+  const b=byId.get(selected); if(!b) return;
+  const dx=e.target.closest('[data-delx]'); if(dx){ snap(); story.cross=story.cross.filter(x=>x.id!==dx.dataset.delx); changed(); return; }
+  const g=e.target.closest('[data-goto]'); if(g){ selectBeat(g.dataset.goto); return; }   // a scene in the list: go to its own panel
+  const a=a0; if(!a) return;
+  if(a.dataset.act==='close'){ selected=null; all(); }
+  else if(a.dataset.act==='del') delBeat(b);
+  else if(a.dataset.act==='link') setLink(b.id);
+  else if(a.dataset.act==='zoom') enterFocus(b);
+  else if(a.dataset.act==='addscene-out'){ enterFocus(b); addScene(b); }
+  else if(a.dataset.act==='board') enterFocus(parentOf.get(b.id));
+});
+PNL.addEventListener('change',e=>{ const s=e.target.closest('select[data-cross]'); if(s){ snap(); story.cross.find(x=>x.id===s.dataset.cross).type=s.value||null; changed(); } });
+let typingSnap=null;
+PNL.addEventListener('focusin',e=>{
+  if(/INPUT|TEXTAREA/.test(e.target.tagName)) typingSnap=JSON.stringify(story);
+  const card=e.target.closest('[data-card]'); if(card && card.dataset.card!==selected){ selected=card.dataset.card; render(); document.querySelectorAll('#panel .card').forEach(c=>c.classList.toggle('sel',c.dataset.card===selected)); }
+});
+PNL.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.classList.contains('grow')){ e.preventDefault(); e.target.blur(); } });   // the title stays one line, it just wraps
+PNL.addEventListener('input',e=>{
+  if(e.target.classList.contains('grow')){ if(/\n/.test(e.target.value)) e.target.value=e.target.value.replace(/\s*\n\s*/g,' '); autoGrow(e.target); }
+  const pushSnap=()=>{ if(typingSnap){ undoStack.push(typingSnap); typingSnap=null; } };
+  if(e.target.dataset.stagehead!==undefined){ pushSnap(); if(!story.stageHeads) story.stageHeads=Array(8).fill(''); story.stageHeads[+e.target.dataset.stagehead]=e.target.value; save(); render();
+    const sc=document.getElementById('stagecur'); if(sc) sc.innerHTML=e.target.value.trim()?`<i>${esc(e.target.value)}</i>`:''; return; }
+  if(e.target.dataset.stagenote!==undefined){ pushSnap(); story.stageNotes[+e.target.dataset.stagenote]=e.target.value; save(); return; }
+  if(e.target.dataset.edit){ const n=byId.get(e.target.dataset.edit); if(!n) return; pushSnap();
+    n[e.target.dataset.f]=e.target.value; save(); render(); renderRead(); return; }
+  const b=byId.get(selected); if(!b) return; pushSnap();
+  if(e.target.id==='pt'){ b.title=e.target.value; document.getElementById('pw').classList.toggle('on',WEAK.test(b.title)); const n=document.getElementById('pst'); if(n) n.classList.toggle('on',STATE.test(b.title)); const fc=document.getElementById('flowcur'); if(fc) fc.textContent=b.title||'untitled beat'; }
+  if(e.target.id==='pn') b.notes=e.target.value;
+  save(); render(); renderRead();
+});
+
+new ResizeObserver(()=>{ const r=kr(); measure(); cam.k=r*kFit; render(); }).observe(cv);
+measure(); cam.k=kFit; all();
+</script>
+</body>
+</html>

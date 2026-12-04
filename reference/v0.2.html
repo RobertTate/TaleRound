@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storyloom v0.2 · Hero's Journey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --ink:#1d1d1f; --muted:#6e6c66; --faint:#a19e96; --line:#e4e1da;
+  --accent:#6741d9; --weak:#b42318; --but:#b45309;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 11px;color:var(--ink);transition:border-color .15s,background .15s}
+button:hover{border-color:#c9c5bc}
+select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:#fff;color:var(--ink)}
+/* top bar */
+#bar{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5;white-space:nowrap}
+#bar .ver{font-size:11px;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px}
+#title{font:inherit;font-weight:650;font-size:15px;border:1px solid transparent;border-radius:6px;padding:4px 8px;background:none;min-width:260px}
+#title:hover{border-color:var(--line)}
+#title:focus{outline:none;border-color:#b9a8ee;background:#fff}
+#bar .sp{flex:1}
+#bar .sep{width:1px;height:22px;background:var(--line)}
+#castbtn.on,#subbtn.on{border-color:var(--ink)}
+#castbtn{display:inline-flex;align-items:center;gap:7px}
+#castbtn .dots{display:inline-flex}
+#castbtn .dots i{width:9px;height:9px;border-radius:50%;margin-left:-3px;border:1.5px solid #fff}
+/* canvas */
+#cv{position:fixed;top:52px;left:0;width:100%;height:calc(100% - 52px);touch-action:none;user-select:none;cursor:grab}
+#cv.panning{cursor:grabbing}
+#hint{position:fixed;left:16px;bottom:14px;color:var(--faint);font-size:12px;z-index:3;pointer-events:none}
+#hint{transition:opacity .4s}
+#hint.gone{opacity:0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:#fff;border-radius:8px;padding:7px 8px 7px 14px;z-index:8;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border:none;color:#c7b8ff;font-weight:600;padding:2px 6px}
+/* map */
+.wedge{opacity:.07;cursor:pointer;transition:opacity .2s}
+.wedge.sel{opacity:.15}
+.axis{stroke:#cfc9bd;stroke-width:1.2;stroke-dasharray:3 6;pointer-events:none}
+.axl{font-size:11px;fill:#bdb8ad;letter-spacing:.14em;font-weight:600;pointer-events:none!important}
+.axg{pointer-events:none}
+.axp{fill:#fff;opacity:0;transition:opacity .2s}
+#cv.actpeek .axp{opacity:.9}
+#cv.actpeek .axl{fill:#8a857b}
+.ring{fill:none;stroke:#d9d3e6;stroke-width:2;pointer-events:none}
+.band{fill:none;stroke-opacity:.24;pointer-events:none;stroke-linecap:butt}
+.band.sel{stroke-opacity:.5}
+.bandhit{fill:none;stroke:transparent;cursor:pointer}
+.node{cursor:pointer}
+.node .nb{stroke:#fff;stroke-width:2}
+.node text{fill:#fff;font-size:10px;font-weight:700;pointer-events:none}
+.node.sel .nb{stroke:var(--ink);stroke-width:2.5}
+.bl{font-size:12.5px;font-weight:650;fill:var(--ink);cursor:pointer}
+.bsub{font-size:12px;fill:var(--muted);font-style:italic;pointer-events:none!important}
+.bsub.empty{fill:var(--faint)}
+.actchip{cursor:pointer}
+.actchip text{pointer-events:none}
+.actchip .an{font-size:9.5px;font-weight:700;letter-spacing:.14em;opacity:.75}
+.actchip .at{font-size:13px;font-weight:650;filter:brightness(.8)}
+.acthead{font-size:11px;font-style:italic;fill:var(--muted);cursor:pointer}
+.actchip .ah{fill-opacity:0;transition:fill-opacity .2s}
+.actchip:hover .ah{fill-opacity:.1}
+.actchip.sel .ah{fill-opacity:.14}
+.hub{cursor:pointer}
+.hub text{pointer-events:none}
+.chip,.ldot{pointer-events:none!important}   /* read-only on the map: change therefore / but in the sidebar */
+.chip rect{fill:#fff;stroke:#d6d2c8}
+.chip text{font-size:10px;font-weight:700;letter-spacing:.06em;fill:var(--ink)}
+.chip.but text{fill:var(--but)}
+.chip.weak rect{stroke:var(--weak);stroke-dasharray:3 2}
+.chip.weak text{fill:var(--weak)}
+.scene{cursor:pointer}
+.scene .sd{fill:#fff;stroke-width:2.5}
+.scene.sel .sd{stroke:var(--ink)}
+.sl{font-size:12px;fill:var(--ink);font-weight:500;pointer-events:none!important}
+.badge{cursor:pointer}
+.badge text{font-size:9.5px;font-weight:700;fill:#fff;pointer-events:none}
+.badge.sm text{font-size:7.5px}
+#peekl > g{transition:opacity .22s ease}
+.peek-band{fill:none;opacity:.17}
+.peek-edge{fill:none;stroke-width:1.5;opacity:.55}
+.peek-ring{fill:none;stroke-width:2.5;opacity:.9}
+.peek-sector{fill-opacity:.13;stroke-width:2;stroke-opacity:.55}
+.peek-arrow text{fill:#fff;font-size:11.5px;font-weight:600}
+/* everything on the map fades in as it appears and out as it goes (zooming, panning, opening) */
+#world>*,#front>*{transition:opacity .28s ease}
+#world>.enter,#front>.enter{opacity:0!important}
+.ghost{pointer-events:none;transition:opacity .28s ease}
+/* hover text gets a soft white halo so it reads over whatever sits behind it */
+.bsub,.sbl,.sl{paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:4px;stroke-linejoin:round}
+#cv#cv.sbhov .actchip,#cv#cv.sbhov .acthead{opacity:.18}
+/* declutter: details fade in on hover; an open item keeps the rest of the map quiet */
+[data-o]{transition:opacity .2s ease}
+.dt{opacity:0;pointer-events:none}
+#cv.focusing [data-o]:not(.dt){opacity:.3}
+.showwrap{position:relative}
+#showbtn.on{border-color:var(--ink)}
+#showmenu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px;min-width:210px;z-index:9;white-space:normal}
+#showmenu.on{display:block}
+#showmenu .sh{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;padding:4px 8px 2px}
+#showmenu label{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+#showmenu label:hover{background:#f4f2ee}
+#showmenu input{margin:0;accent-color:var(--accent)}
+
+/* subplots */
+.subring{fill:none;stroke-width:1.5;stroke-opacity:.3;pointer-events:none}
+.subring.sel{stroke-opacity:.7}
+.sspan{fill-opacity:.06;pointer-events:none}
+.sspan.echo{fill-opacity:.12}
+.sband{fill:none;stroke-opacity:.8;pointer-events:none}
+.sband.sel{stroke-opacity:1}
+.sbhit{fill:none;stroke:transparent;cursor:grab}
+.sgap{fill:none;stroke-width:1.5;stroke-dasharray:3 4;stroke-opacity:.55;pointer-events:none}
+.sbend{fill:#fff;stroke-width:2;cursor:ew-resize}
+.sbjoin{cursor:ew-resize}
+.sbjoin .jo{stroke-width:8;stroke-linecap:round}
+.sbjoin .ji{stroke:#fff;stroke-width:4;stroke-linecap:round}
+.sbjoin .jh{stroke:transparent;stroke-width:16}
+.sbjoin:hover .ji{stroke:#f1f0ec}
+#cv.dragsb .sbhit{cursor:grabbing}
+.subhit{fill:none;stroke:transparent;cursor:pointer}
+.sbn{cursor:grab}
+.sbn circle.d{stroke:#fff;stroke-width:2}
+.sbn.sel circle.d{stroke:var(--ink);stroke-width:2.5}
+.sbn text{fill:#fff;font-size:9.5px;font-weight:700;pointer-events:none}
+#cv.dragsb,#cv.dragsb .sbn{cursor:grabbing}
+.sbl{font-size:10.5px;font-weight:650;pointer-events:none!important}
+.sbt{font-size:11px}
+.subpill{cursor:pointer}
+.subpill text{fill:#fff;font-size:10.5px;font-weight:650;pointer-events:none}
+.peek-tie{stroke-width:2.5;opacity:.85}
+.stitle small.dur{color:var(--tc);font-style:normal}
+.tpl{display:flex;align-items:center;gap:9px;padding:4px 6px;border-radius:8px;font-size:13px;cursor:pointer}
+.tpl:hover{background:var(--tc-soft)}
+.tpl input{margin:0;accent-color:var(--tc)}
+.tpl .tn{flex:1}
+.tpl small{color:var(--muted);font-size:11.5px}
+.tpl.on .tn{font-weight:600}
+.tplact{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;margin:8px 0 2px 6px}
+#panel .tpl input{width:auto;flex:none;margin:0;padding:0;accent-color:var(--tc)}
+.tplgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
+.tpl{padding:4px 6px;font-size:12.5px;align-items:flex-start;line-height:1.3}
+.tpl input{margin-top:2px !important}
+.picker summary{cursor:pointer;color:var(--tc);font-size:12.5px;font-weight:600;margin:8px 2px 2px;list-style:none}
+.picker summary::before{content:"▸ "}
+.picker[open] summary::before{content:"▾ "}
+.picker .hint2{margin:4px 2px 2px}
+.during{display:flex;flex-direction:column;gap:6px}
+.echo{font-size:12px;color:var(--tc);background:var(--tc-soft);border-radius:8px;padding:6px 9px;margin-top:8px}
+.alsorow{display:flex;align-items:center;gap:9px;padding:6px 6px;border-radius:8px;font-size:13px;cursor:pointer}
+.alsorow:hover{background:var(--tc-soft)}
+.alsorow .nm{flex:1;min-width:0}
+.alsorow .nm small{display:block;color:var(--muted);font-size:11.5px}
+.subdot{width:20px;height:20px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+/* timeline (left sidebar) */
+#tl{position:fixed;top:52px;left:0;bottom:0;width:320px;background:var(--surface);border-right:1px solid var(--line);overflow:auto;z-index:6;transform:translateX(-100%);transition:transform .25s;font-size:12.5px}
+body.tl #tl{transform:none}
+body.tl #cv{left:320px;width:calc(100% - 320px)}
+body.tl #hint{left:336px}
+#tlbtn.on{border-color:var(--ink)}
+.tl-head{position:sticky;top:0;z-index:3;background:var(--surface);display:flex;align-items:center;gap:8px;padding:12px 10px 10px 14px;border-bottom:1px solid var(--line)}
+.tl-title{font-weight:650;font-size:13.5px;flex:1}
+.tl-lanes{display:flex;gap:5px}
+.tl-lh{width:22px;height:18px;border-radius:5px;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.85}
+.tl-lh:hover,.tl-lh.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+.tl-x{border:none;background:none;font-size:18px;line-height:1;padding:0 4px;color:var(--muted)}
+.tl-body{position:relative;padding:8px 6px 40px 8px}
+.tl-act,.tl-beat{margin-right:var(--lanes);cursor:pointer;border-radius:7px}
+.tl-act{margin-top:10px;padding:6px 8px 7px;border-left:3px solid var(--ac);border-radius:0 7px 7px 0;background:color-mix(in srgb,var(--ac) 9%,transparent)}
+.tl-act:first-child{margin-top:0}
+.tl-act b{display:block;font-weight:650;color:color-mix(in srgb,var(--ac) 80%,#000);font-size:12.5px}
+.tl-act i{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.tl-beat{padding:5px 6px 6px 8px;margin-top:2px}
+.tl-bn{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--ink)}
+.tl-num{width:17px;height:17px;border-radius:50%;background:var(--ac);color:#fff;font-size:9.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tl-bt{color:var(--muted);font-size:11.5px;font-style:italic;margin:2px 0 0 24px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tl-sc{margin:2px 0 0 24px;padding:2px 6px;border-radius:5px;color:var(--ink);font-size:12px;position:relative}
+.tl-sc::before{content:'';position:absolute;left:-9px;top:8px;width:5px;height:5px;border-radius:50%;border:1.5px solid var(--faint)}
+.tl-act:hover,.tl-beat:hover{background:#f4f2ee}
+.tl-act:hover{background:color-mix(in srgb,var(--ac) 15%,transparent)}
+.tl-sc:hover{background:#ebe8e1}
+.tl-beat.on{background:color-mix(in srgb,var(--ac) 13%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 55%,transparent)}
+.tl-act.on{background:color-mix(in srgb,var(--ac) 20%,transparent)}
+.tl-sc.on{background:var(--ink);color:#fff}
+.tl-lanebox{position:absolute;inset:0;pointer-events:none}
+.tl-track{position:absolute;width:0;margin-left:5px;border-left:1.5px dashed;opacity:.35}
+.tl-sb{position:absolute;width:12px;border-radius:6px;pointer-events:auto;cursor:pointer;opacity:.85;display:flex;justify-content:center;transition:opacity .15s}
+.tl-sb span{color:#fff;font-size:8.5px;font-weight:700;margin-top:3px}
+.tl-sb:hover,.tl-sb.on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+.tl-card{position:absolute;right:calc(var(--lanes) + 6px);width:220px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--sc);border-radius:4px 4px 9px 9px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px 10px 9px;z-index:4;cursor:pointer}
+.tl-card[hidden]{display:none}
+.tl-card .tl-cn{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--sc);margin-bottom:3px}
+.tl-card .tl-bt{margin-left:24px}
+.tl-card .tl-dur{font-size:11px;color:var(--faint);margin:3px 0 2px 24px}
+/* panel */
+#panel{position:fixed;top:52px;right:0;bottom:0;width:360px;background:var(--surface);border-left:1px solid var(--line);padding:18px 20px 30px;overflow:auto;z-index:6;transform:translateX(100%);transition:transform .25s,border-color .25s;--tc:var(--accent);--tc-soft:#f1edfd;--tc-mid:#b9a8ee;border-top:4px solid var(--tc)}
+body.panel #panel{transform:none}
+#panel h3{margin:10px 0 4px;font-size:22px;font-weight:650}
+#panel h4{margin:20px 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600}
+.kind{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:10px;background:var(--tc-soft);color:var(--tc)}
+.guide{font-size:14px;color:var(--muted);margin-top:4px}
+.guide b{color:var(--ink);font-weight:600}
+.def{font-size:12px;color:var(--faint);margin-top:6px;font-style:italic}
+#panel input,#panel textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none;background:#fcfcfa}
+#panel input:focus,#panel textarea:focus{border-color:var(--tc-mid);background:#fff}
+#panel textarea{min-height:100px;resize:vertical}
+#panel .title{font-size:17px;font-weight:600}
+#panel textarea.grow{min-height:0;resize:none;overflow:hidden;line-height:1.35;display:block}
+.hint2{font-size:12px;color:var(--faint);margin-top:5px}
+.warn{color:var(--weak);font-size:12px;margin-top:6px;display:none}
+.warn.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-p{background:var(--tc);color:#fff;border-color:var(--tc)}
+.btn-p:hover{filter:brightness(.92)}
+.btn-d:hover{color:var(--weak);border-color:#f0c9c4}
+.addbtn{border-style:dashed;color:var(--tc);background:none;font-size:12.5px;padding:4px 10px;margin-top:6px}
+.addbtn:hover{border-color:var(--tc);background:var(--tc-soft)}
+.ctx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ctxchip{font-size:11px;font-weight:600;color:var(--muted);background:#f3f2ee;border-radius:10px;padding:2px 9px}
+.ctxchip.mir{text-decoration:none;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.ctxchip.mir:hover{border-color:var(--tc-mid);background:var(--tc-soft);color:var(--tc)}
+.more{margin-top:8px;font-size:13px;color:var(--muted)}
+.more summary{cursor:pointer;color:var(--tc);font-size:12.5px;font-weight:600;list-style:none}
+.more summary::before{content:"▸ ";}
+.more[open] summary::before{content:"▾ ";}
+.more p{margin:6px 0 0;line-height:1.5}
+.mask.sq{border-radius:5px}
+.hints{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--muted)}
+.hints .hl{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600}
+.hint{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--line);border-radius:14px;padding:2px 4px 2px 3px;background:#fff}
+.hint select.mini{border:none;background:none;font-size:12px;color:var(--tc);padding:0;max-width:60px;cursor:pointer}
+.hint .hx{border:none;background:none;color:var(--faint);padding:0 3px;font-size:14px;line-height:1}
+.hint .hx:hover{color:var(--weak)}
+.stick textarea{margin:0 0 8px}
+.stick .warn{margin:-2px 0 8px}
+#panel textarea.story{font-size:13px;line-height:1.4;margin-top:6px}
+.more p.lead{color:var(--ink)}
+/* one template, quieter: even spacing between sections, colour only where it means something */
+.sec{margin-top:24px}
+#panel .sec > h4{margin:0 0 8px}
+.more{margin-top:12px}
+.morebody{padding:4px 0 2px 12px;border-left:2px solid var(--line);margin:6px 0 0 3px}
+.morebody .ctx{margin-top:10px}
+.more p.tip{font-size:12px;color:var(--faint)}
+#panel input.namef{font-size:15px;font-weight:600;margin:0 0 8px;padding:7px 10px}
+.pair{display:flex;gap:10px}
+.pair label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+.pair select{width:100%}
+.addrow{margin-top:8px}
+.addrow select{width:100%}
+.dz{margin-top:30px;padding-top:12px;border-top:1px solid var(--line)}
+.dz a{font-size:12.5px;color:var(--faint);text-decoration:none}
+.dz a:hover{color:var(--weak);text-decoration:underline}
+.castrow.open{cursor:pointer}
+.kidcard .rows .castrow{background:#fff;margin-bottom:5px;padding:7px 10px 7px 6px;box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid #fff}
+.kidcard .rows .castrow:hover{border-color:var(--tc-mid);background:#fff}
+.kidcard select.scadd{width:auto;padding:3px 8px}
+.archrow .often{margin-top:3px;font-size:11.5px}
+.archrow .often a{color:inherit}
+.who .none{font-size:11.5px;color:var(--faint)}
+.fdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+/* header */
+.phead{display:flex;align-items:center;gap:4px;margin:-6px -6px 12px 0}
+.crumbs{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px;font-size:13.5px;color:var(--muted)}
+.crumbs a,.crumbs .cur{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;text-decoration:none;color:var(--muted);white-space:nowrap}
+.crumbs a:hover{background:var(--tc-soft);color:var(--ink)}
+.crumbs .cur{color:var(--ink);font-weight:600;white-space:normal}
+.crumbs .csep{color:#cfcac0}
+.cdot{width:7px;height:7px;border-radius:50%;flex:none}
+.stepper{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.stepper button{border:none;border-radius:0;padding:1px 9px;font-size:16px;line-height:22px;color:var(--muted);background:#fff}
+.stepper button+button{border-left:1px solid var(--line)}
+.stepper button:hover:not(:disabled){background:var(--tc-soft);color:var(--tc)}
+.stepper button:disabled{opacity:.3;cursor:default}
+.xbtn{border:none;background:none;font-size:20px;line-height:22px;padding:0 6px;color:var(--faint);flex:none}
+.xbtn:hover{color:var(--ink)}
+.kindrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stick{position:sticky;top:-18px;z-index:3;margin:-18px -20px 0;padding:18px 20px 10px;background:var(--surface);border-bottom:1px solid transparent;transition:border-color .15s}
+.stick.stuck{border-bottom-color:var(--line)}
+/* flow: before -> this -> after */
+.fnode{display:block;position:relative;border:1px solid #ecebe6;border-radius:10px;padding:8px 30px 8px 11px;text-decoration:none;color:var(--ink);background:#fbfaf8;transition:border-color .15s,background .15s}
+.fnode .fk{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;margin-bottom:2px}
+.fnode .ft{font-size:13px;font-weight:500;line-height:1.35}
+.fnode .fsub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.fnode .jarr{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+a.fnode:hover{border-color:var(--tc-mid);background:var(--tc-soft)}
+a.fnode:hover .jarr{color:var(--tc)}
+.fnode.cur{border:none;background:var(--tc);color:#fff;padding:13px 14px 14px;border-radius:12px;box-shadow:0 2px 8px var(--tc-mid);margin:2px -4px}
+.fnode.cur .fk{color:rgba(255,255,255,.78)}
+.fnode.cur .ft{font-size:17px;font-weight:700;line-height:1.3}
+.fnode.cur .fsub{color:#fff;font-size:13.5px;margin-top:5px;line-height:1.4;opacity:.95}
+.fnode.cur .fsub i{font-style:normal}
+.fnode.none{border-style:dashed;color:var(--faint);font-size:12.5px;background:none}
+.flink{display:flex;gap:12px;align-items:center;padding:0 0 0 18px}
+.flink .fline{width:2px;align-self:stretch;min-height:22px;background:var(--tc-mid);position:relative;margin:0 0 7px}
+.flink .fline::after{content:'';position:absolute;bottom:-9px;left:-4px;border:5px solid transparent;border-top:6px solid var(--tc-mid)}
+.flink.weak .fline{background:repeating-linear-gradient(to bottom,#e5a39b 0 4px,transparent 4px 8px)}
+.flink.weak .fline::after{border-top-color:#e5a39b}
+.flink.plain .fline{background:var(--line)}
+.flink.plain .fline::after{display:none}
+.flink .fbody{flex:1;padding:8px 0 10px}
+.fgate{font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.seg{display:flex;background:#f3f2ee;border-radius:8px;padding:3px;gap:3px}
+.seg button{flex:1;font-size:12px;padding:4px;border:none;background:none;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.seg button.on.but{color:var(--but)}
+.seg button.on.weak{color:var(--weak)}
+.flink.weak .seg{box-shadow:0 0 0 1px #f0c9c4}
+/* numbered lists */
+.scenes{list-style:none;margin:0;padding:0;position:relative}
+.scenes::before{content:'';position:absolute;left:13px;top:16px;bottom:16px;width:2px;background:var(--tc-mid)}
+.scenes li{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 4px;border-radius:8px;cursor:pointer;position:relative;font-size:13px}
+.scenes li:hover{background:var(--tc-soft)}
+.scenes li.sconn{cursor:default;padding:0 0 0 34px;font-size:11px;min-height:20px}
+.scenes li.sconn:hover{background:none}
+.sdot{width:20px;height:20px;border-radius:50%;background:var(--tc);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+.stitle{flex:1;min-width:0}
+.stitle small{display:block;color:var(--muted);font-size:12px;font-style:italic}
+.stitle.empty{color:var(--faint);font-style:italic}
+.jarr{color:var(--faint)}
+.pill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tc);border:1px dashed var(--tc-mid);border-radius:8px;padding:0 6px;white-space:nowrap}
+.scenes-empty{font-size:13px;color:var(--faint);padding:4px 0}
+.kidcard{margin-top:24px;border:1.5px solid var(--tc-mid);background:var(--tc-soft);border-radius:12px;padding:10px 10px 6px}
+.sch{display:flex;align-items:center;gap:7px;margin:0 2px 8px}
+.sct{font-size:13.5px;font-weight:700;color:var(--tc)}
+.scn{font-size:11px;font-weight:700;color:#fff;background:var(--tc);border-radius:9px;padding:0 7px;line-height:18px}
+.scadd{margin-left:auto;font-size:12px;font-weight:600;padding:3px 10px;border-color:var(--tc-mid);color:var(--tc);background:#fff}
+.scadd:hover{border-color:var(--tc);background:#fff}
+.kidcard .scenes li{background:#fff;border:1px solid #fff;margin-bottom:5px;padding:7px 10px 7px 6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.kidcard .scenes li:hover{background:#fff;border-color:var(--tc-mid)}
+.kidcard .scenes li:hover .jarr{color:var(--tc)}
+.kidcard .stitle{font-weight:500}
+.kidcard .scenes-empty{padding:0 4px 6px;font-size:12.5px}
+.cw{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:1px 7px;border-radius:10px;background:#f0efeb;color:var(--ink)}
+.cw.but{color:var(--but);background:#fdf3e7}
+.cw.weak{background:#fdecea;color:var(--weak)}
+/* cast */
+.mask{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;flex:none}
+.mask.sm{width:16px;height:16px;font-size:8.5px}
+.castrow{display:flex;align-items:center;gap:9px;padding:6px 6px;border-radius:8px;font-size:13px}
+.castrow:hover{background:var(--tc-soft)}
+.castrow .nm{flex:1;min-width:0;font-weight:500;cursor:pointer}
+.castrow .nm small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.castrow .rm{border:none;background:none;color:var(--faint);font-size:16px;padding:0 4px}
+.castrow .rm:hover{color:var(--weak)}
+.slot{display:flex;align-items:center;gap:9px;padding:6px;border:1px dashed var(--line);border-radius:8px;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.slot .q{flex:1}
+.slot .q b{color:var(--ink);font-weight:600}
+.archrow{display:flex;gap:10px;padding:8px 6px;border-radius:8px;cursor:default}
+.archrow:hover{background:var(--tc-soft)}
+.archrow .ad{flex:1;font-size:12.5px;color:var(--muted)}
+.archrow .ad b{display:block;color:var(--ink);font-size:13px}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.who a{font-size:11.5px;color:var(--ink);text-decoration:none;background:#f3f2ee;border-radius:10px;padding:0 8px}
+.who a:hover{background:var(--tc-soft);color:var(--tc)}
+.shift{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--but)}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="tlbtn" title="Show the whole story as a timeline">☰ Timeline</button>
+  <span class="ver">v0.2</span>
+  <input id="title" spellcheck="false">
+  <span class="sp"></span>
+  <button id="castbtn" title="Your cast and the archetype masks they wear"><span class="dots" id="castdots"></span>Cast &amp; archetypes</button>
+  <button id="subbtn" title="Subplots: smaller journeys that run alongside the main one">Subplots</button>
+  <span class="showwrap"><button id="showbtn" title="Choose what the map always shows">Show</button><div id="showmenu"><div class="sh">Always show on the map</div><label><input type="checkbox" data-show="name">Names when zoomed out</label><label><input type="checkbox" data-show="text">What happens in each beat</label><label><input type="checkbox" data-show="cast">Who's in each beat</label><label><input type="checkbox" data-show="links">Therefore / but links</label><label><input type="checkbox" data-show="sub">Subplot details</label><label><input type="checkbox" data-show="scn">Scene titles</label></div></span>
+  <button id="fit">Whole story</button>
+  <span class="sep"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="new">New</button>
+  <button id="sample">Sample</button>
+</div>
+<svg id="cv"><g id="world"></g><g id="peekl" pointer-events="none"></g><g id="front"></g></svg>
+<aside id="tl"></aside>
+<aside id="panel"></aside>
+<div id="hint">Scroll to zoom · drag to pan · click an act, beat or scene to open it</div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<script>
+/* ================= the template: fixed acts, beats and archetypes ================= */
+const ACTS=[
+  {n:'Act 1',name:'The Call',col:'#2f9e44',guide:'The hero is pulled out of the known world.'},
+  {n:'Act 2',name:'The Ordeal',col:'#c92a2a',guide:'In the unknown, the old self is tested to breaking.'},
+  {n:'Act 3',name:'Transformation',col:'#d29200',guide:'Changed, the hero has to carry what they won back home.'},
+  {n:'Act 4',name:'Culmination',col:'#3b5bdb',guide:'Back in the known world, the new self finds its place.'},
+];
+// Four beats to an act, evenly spaced; each beat's angle (clockwise from the top) is set from its position below.
+// Beat text adapted from the author's LegendKeeper template (written for a D&D party; reframed here for a story's hero).
+// g = one line; l = the fuller guidance; mir = the beat it mirrors on the other side of the circle.
+const BEATS=[
+  {k:'call',     n:'Call to Adventure',        act:0, m:['herald'], mir:'equilibrium',
+   g:'We meet the hero as they are before the adventure. Then something points them toward it.',
+   l:['Introduce the hero (or heroes) as they are before the adventure, whatever that looks like for them. If there is more than one, this is where they are somehow brought together.','Shortly after, something directs them toward the adventure.']},
+  {k:'refusal',  n:'Refusal of the Call',      act:0, m:['guardian'],
+   g:'The hero hesitates: duty, fear, insecurity, a sense of not being enough.',
+   l:['Often, when the call comes, the hero first refuses it. Duty or obligation, fear, insecurity, a sense of inadequacy: anything that holds them in their current life.','The way in is whatever ties them to the known world. Put those people, places and things in front of them.','The reluctance doesn\'t have to be fully overcome. A reluctant hero is often more interesting than one who is all-in.']},
+  {k:'aid',      n:'Supernatural Aid',         act:0, m:['mentor'], mir:'friends',
+   g:'A new force (a mentor, an object, something within) inspires the hero to answer the call.',
+   l:['Whether from a mentor, an object, or somehow from within, the hero is inspired by a new force, and as a result chooses to answer the call.','If positive reasons aren\'t enough, negative ones work too: the hero can be pushed as well as pulled.']},
+  {k:'departure',n:'Departure',                act:0, m:['guardian'], mir:'arrival',
+   g:'The hero crosses into a dangerous realm where the rules are unknown.',
+   l:['The hero finally crosses into the field of adventure, leaving the known limits of their world, and ventures into a dangerous realm where the rules are unknown.']},
+  {k:'trials',   n:'Trials & Revelations',     act:1, m:['ally','trickster'],
+   g:'A series of tests, often in threes. New alliances, secret knowledge, growing power.',
+   l:['Once the hero reaches the unknown, a series of tests follows, often in threes. Eventually they overcome them and move on.','Along the way they learn much more about this new world and the people in it. Alliances form, secret knowledge is discovered, power is gained.']},
+  {k:'hope',     n:'Last Minute Hope',         act:1, m:['mentor'],
+   g:'Until now it felt like a suicide mission. Something new gives the hero a real chance.',
+   l:['Having proved themselves, the hero has a “meeting with the goddess”. Until now the task has felt like a suicide mission, with little chance of success or survival. This beat brings new hope: something that makes them believe they can overcome the odds.','It could be an ancient, powerful artifact, a secret about the enemy\'s weakness: anything that gives a glimpse of hope they didn\'t have before.','Getting it can come with its own trials, even more daunting than the ones before.']},
+  {k:'demons',   n:'Overcoming Inner Demons',  act:1, m:['shadow'],
+   g:'The approach to the ordeal turns inward: a final temptation to abandon the quest.',
+   l:['The final approach to the defining ordeal sends the hero inward. This is the final temptation to abandon hope, and abandon the quest.','If they overcome it, they have grown immensely, past their personal fears and weaknesses.']},
+  {k:'ordeal',   n:'The Defining Ordeal',      act:1, m:['shadow'],
+   g:'The climax of danger. It may demand the ultimate sacrifice.',
+   l:['This is it: the climax of danger, the ultimate challenge of the story, which may also require the ultimate sacrifice.','Overcoming it stops the primary threat of the story, but it doesn\'t necessarily fix the problems that threat caused.']},
+  {k:'change',   n:'Change & Reward',          act:2, m:[],
+   g:'The ordeal has changed the hero. They face who they became, and win the reward.',
+   l:['Passing through the ordeal changes the hero, for better or worse. They have to come to grips with who they have become, or who they had to become to get this far.','A great reward is won by overcoming the ordeal, likely the very thing needed to undo the damage the threat caused. The damage may not be completely fixable, as the hero may also learn.','This is a chance to reward the hero for the choices they\'ve made so far. Consequences may be best saved for later beats.']},
+  {k:'choice',   n:'A Hard Choice',            act:2, m:['shapeshifter'],
+   g:'With the threat gone, what has to be done now, even if it means giving up something tempting?',
+   l:['Look back at the call to adventure: what needs to be done now the threat has passed? Does the hero need to return home to set things right? Will they, even if it means giving up something more enticing?','An event shortly after the ordeal can point to the need for this choice.']},
+  {k:'return',   n:'An Urgent Return',         act:2, m:['shadow'],
+   g:'The threat is beaten, but its consequences aren\'t. The hero races home to set things right.',
+   l:['The primary threat may be dealt with, but there can still be consequences that need addressing, urgently. The hero may have to race back to the known world, hoping their reward can set things right.']},
+  {k:'friends',  n:'Unexpected Old Friends',   act:2, m:['ally'], mir:'aid',
+   g:'Sometimes the world has to save you. Outside help makes the way back possible.',
+   l:['Sometimes the world needs to save you. Crossing back from the unknown into the known is an ordeal the hero may not manage alone. Just as they had supernatural aid when they set out, they may need outside help to return.','A chance for nostalgia: a first glimpse of how the known world, and the people in it, have changed while the hero was away.']},
+  {k:'arrival',  n:'Arrival',                  act:3, m:['guardian'], mir:'departure',
+   g:'The hero crosses back into the known world, a challenge in itself.',
+   l:['Crossing the threshold back into the known world. That presents a challenge in and of itself.']},
+  {k:'atonement',n:'Atonement',                act:3, m:['mentor'],
+   g:'The final act that sets things right and resolves the call: triumphant, tragic, or both.',
+   l:['The final act to set things right, resolving the call to adventure one way or another. It may require some form of sacrifice, and the moment may be triumphant, tragic, or both.']},
+  {k:'newnormal',n:'Finding the New Normal',   act:3, m:['ally'],
+   g:'They did what they set out to do, but they changed. What is their place in the world now?',
+   l:['The hero may have done what they set out to do, but they changed in the process. In the aftermath they have to learn their new role in the world, and how they now relate to the people they once knew.']},
+  {k:'equilibrium',n:'Equilibrium',            act:3, m:['hero'], mir:'call',
+   g:'Old and new selves reconciled; peace between the known and the unknown.',
+   l:['The adventure is over and the hero has settled back into the known world. In a story with more adventures to come, a new call can begin here, even if it was foreshadowed earlier. For a single adventure, this is the end.','The hero has reconciled their old and new selves, and there is peace between the known and the unknown.']},
+];
+BEATS.forEach((b,i)=>{ b.i=i; b.a=11.25+22.5*i; });
+BEATS.forEach((b,i)=>{
+  const pa= i? BEATS[i-1].a : BEATS[15].a-360, na= i<15? BEATS[i+1].a : BEATS[0].a+360;
+  b.s=(pa+b.a)/2; b.e=(b.a+na)/2; });
+const BK=Object.fromEntries(BEATS.map(b=>[b.k,b]));
+const beatsInAct=i=> BEATS.filter(b=>b.act===i);
+const world=a=> (a>270||a<90)? 'The Known' : 'The Unknown';
+const self=a=> a<180? 'The Old Self' : 'The New Self';
+// archetype descriptions adapted from the author's template
+const ARCH={
+  hero:        {n:'Hero',              col:'#6741d9', d:'The protagonist, who goes on a journey or quest, faces challenges and obstacles, and ultimately triumphs over adversity.'},
+  mentor:      {n:'Mentor',            col:'#1971c2', d:'A wise, experienced figure who guides and trains the hero, offering support, advice and encouragement.'},
+  ally:        {n:'Ally',              col:'#2f9e44', d:'Helps the hero on their journey with friendship, support and assistance in overcoming challenges.'},
+  herald:      {n:'Herald',            col:'#e8590c', d:'Announces the call to adventure and sets the hero on their journey. May also bring important information or guidance.'},
+  trickster:   {n:'Trickster',         col:'#f08c00', d:'Uses wit and humor to disrupt the status quo and challenge authority. A catalyst for change, and for chaos.'},
+  shapeshifter:{n:'Shapeshifter',      col:'#0c8599', d:'Unpredictable, with unclear motives and loyalties. Can represent temptation or danger, and make the hero question who they are.'},
+  guardian:    {n:'Threshold Guardian',col:'#7d756b', d:'Blocks the hero\'s passage into a new world or phase of the journey. A physical or psychological obstacle to overcome.'},
+  shadow:      {n:'Shadow',            col:'#343a40', d:'The darker, more primitive side of the hero. An antagonist, or a negative force the hero must overcome.'},
+};
+const KINDS={person:{n:'Character'},force:{n:'Force of nature'},place:{n:'Place'},thing:{n:'Object'},idea:{n:'Idea'}};
+const SUBCOL=['#0c8599','#9c36b5','#e8590c','#5c940d'];   // subplot colours, clear of the four act colours
+const ASK={hero:'Whose journey is this?',mentor:'Who gives the hero their gift?',ally:'Who stands with the hero?',herald:'Who, or what, brings the call?',trickster:'Who shakes things up?',shapeshifter:'Whose loyalty is in doubt?',guardian:'Who stands in the doorway?',shadow:'Who, or what, is the dark mirror?'};
+
+/* ================= story data ================= */
+const KEY='storyloom.hj.v1';
+let _id=Date.now(); const nid=()=>'x'+(_id++).toString(36);
+function blank(){ const beats={}; BEATS.forEach(b=>beats[b.k]={text:'',notes:'',next:'',scenes:[],cast:[]});
+  return {title:'Untitled journey', acts:ACTS.map(()=>({head:'',notes:''})), beats, chars:[], subs:[]}; }
+function sample(){
+  const s=blank(); s.title='The Lord of the Rings';
+  const C=(name,arch,notes='',kind)=>{ const c={id:nid(),name,arch,notes}; if(kind) c.kind=kind; s.chars.push(c); return c.id; };
+  const frodo=C('Frodo','hero','A quiet hobbit who inherits a burden no one else can carry.'),
+    gandalf=C('Gandalf','mentor','The wizard who sets it all in motion, then falls, then returns.'),
+    sam=C('Sam','ally','Frodo\'s gardener and the heart of the quest.'),
+    aragorn=C('Aragorn','ally','A ranger who is secretly heir to the throne of Gondor.'),
+    gollum=C('Gollum','shapeshifter','Once a hobbit. Now torn between Sméagol and the Ring\'s hunger.'),
+    boromir=C('Boromir','shapeshifter','A proud captain of Gondor who wants the Ring to save his people.'),
+    galadriel=C('Galadriel','mentor','The Lady of Lothlórien.'),
+    saruman=C('Saruman','shadow','The wizard who sold himself to the enemy.'),
+    sauron=C('Sauron','shadow','The Dark Lord. Never seen, always watching.'),
+    ring=C('The One Ring','shadow','It wants to go home to its master, and it works on whoever carries it.','thing'),
+    riders=C('The Black Riders','herald','Nine servants of Sauron, hunting the Ring.'),
+    shelob=C('Shelob','guardian','An ancient spider guarding the secret pass into Mordor.'),
+    caradhras=C('Caradhras','guardian','The mountain that turns the Fellowship back with snow.','force');
+  s.acts=[{head:'Frodo is a hobbit who must leave the Shire',notes:''},{head:'Frodo is a Ring-bearer in a world at war',notes:''},{head:'Frodo carries the Ring to the fire',notes:''},{head:'Frodo comes home, but can\'t stay',notes:''}];
+  const B=(k,text,next,cast,scenes=[])=>{ Object.assign(s.beats[k],{text,next,cast:cast.map(([c,m])=>({c,m})),scenes:scenes.map(t=>({id:nid(),title:t,notes:''}))}); };
+  B('call','Gandalf reveals that Bilbo\'s ring is the One Ring, and Sauron is hunting it','but',[[gandalf,'herald'],[ring,'shadow'],[frodo,'hero']],['Bilbo\'s farewell party','Gandalf throws the ring into the fire, and letters appear']);
+  B('refusal','Frodo begs Gandalf to take the Ring; Gandalf refuses','therefore',[[gandalf,'mentor'],[frodo,'hero']],['Frodo wishes the Ring had never come to him']);
+  B('aid','Black Riders chase them to Rivendell, where Elrond calls a council','therefore',[[riders,'herald'],[aragorn,'ally']],['Strider at the Prancing Pony','Weathertop: Frodo is stabbed','The Council of Elrond']);
+  B('departure','Frodo offers to carry the Ring to Mordor, and the Fellowship sets out','but',[[frodo,'hero'],[sam,'ally']],['"I will take it"','Nine walkers leave Rivendell']);
+  B('trials','Caradhras turns them back; in Moria, Gandalf falls to the Balrog','therefore',[[caradhras,'guardian'],[gandalf,'mentor']],['Snow on Caradhras','The doors of Durin','The bridge of Khazad-dûm']);
+  B('hope','In Lothlórien, Galadriel shows Frodo the Mirror and gives him a light','but',[[galadriel,'mentor']],['The Mirror of Galadriel','The gifts of the Elves']);
+  B('demons','Boromir tries to take the Ring, and the Fellowship breaks apart','therefore',[[boromir,'shapeshifter'],[ring,'shadow'],[frodo,'hero']],['Boromir at Amon Hen','Frodo and Sam leave alone']);
+  B('ordeal','Gollum leads them into Shelob\'s lair; Frodo is stung and taken','but',[[shelob,'guardian'],[gollum,'shapeshifter'],[sam,'ally']],['The stairs of Cirith Ungol','Sam fights Shelob','Sam takes the Ring']);
+  B('change','Sam rescues Frodo from the tower and gives back the Ring','therefore',[[sam,'ally'],[frodo,'hero']]);
+  B('choice','At the Cracks of Doom, Frodo claims the Ring for himself','but',[[ring,'shapeshifter'],[frodo,'hero']],['The long climb up Mount Doom','"The Ring is mine"']);
+  B('return','Gollum takes the Ring and falls; Mordor collapses around them','therefore',[[gollum,'shadow'],[sauron,'shadow']],['The eagles come']);
+  B('friends','Frodo and Sam wake to find Gandalf alive and their friends safe','therefore',[[gandalf,'ally'],[aragorn,'ally']],['Waking in Ithilien','The field of Cormallen']);
+  B('arrival','The hobbits come home to find the Shire taken over by Saruman','therefore',[[saruman,'guardian'],[frodo,'hero']],['The Scouring of the Shire']);
+  B('atonement','Frodo spares Saruman and refuses to draw his sword again','therefore',[[frodo,'mentor'],[saruman,'shadow']]);
+  B('newnormal','The Shire heals, but Frodo\'s wounds don\'t','therefore',[[sam,'ally']],['Sam plants Galadriel\'s gift','Frodo writes the Red Book']);
+  B('equilibrium','Frodo sails into the West and leaves the Shire to Sam','',[[frodo,'hero'],[sam,'hero']],['The Grey Havens','Sam comes home to Rosie']);
+  // SUBPLOTS: smaller journeys of their own. Each beat is a stretch of time (start and end angles) against the main plot
+  const SP=(name,lead,col,beats)=>s.subs.push({id:nid(),name,lead,col,notes:'',beats:beats.map(([k,s_,e,text,next,scenes=[],cast=[]])=>({id:nid(),k,s:s_,e,text,next:next||'',notes:'',cast:cast.map(([c,m])=>({c,m})),scenes:scenes.map(t=>({id:nid(),title:t,notes:''}))}))});
+  SP('Aragorn\'s crown',aragorn,SUBCOL[0],[
+    ['call',47,65,'At the Council, Aragorn is revealed as Isildur\'s heir','but',[],[[aragorn,'hero'],[boromir,'guardian'],[gandalf,'mentor']]],
+    ['refusal',68,88,'He won\'t claim the throne his ancestor failed','therefore',[],[[aragorn,'hero']]],
+    ['ordeal',160,186,'He takes the Paths of the Dead to raise an army','therefore',['The Paths of the Dead','The black ships at Pelargir'],[[aragorn,'hero'],[sauron,'shadow']]],
+    ['change',186,201,'He breaks the siege of Minas Tirith','therefore',['The Pelennor Fields'],[[aragorn,'hero'],[gandalf,'mentor']]],
+    ['newnormal',250,268,'He is crowned King of Gondor','',[],[[aragorn,'hero'],[gandalf,'mentor'],[frodo,'ally']]]]);
+  SP('Gollum\'s fall',gollum,SUBCOL[1],[
+    ['call',96,128,'Gollum trails the Fellowship through Moria and down the river','but',[],[[gollum,'hero'],[ring,'herald']]],
+    ['demons',137,157,'Sméagol nearly trusts Frodo, then the Ring wins','therefore',['Frodo tames Sméagol','Sméagol argues with Gollum'],[[gollum,'hero'],[frodo,'mentor'],[sam,'guardian']]],
+    ['ordeal',204,224,'At Mount Doom he seizes the Ring and falls with it into the fire','',['Gollum attacks on the slopes','The fall'],[[gollum,'hero'],[ring,'shadow'],[frodo,'guardian']]]]);
+  return s;
+}
+// older saves placed subplot beats at a single angle: give them a stretch of time and a scene list
+function normSubs(st){ if(!st.subs) st.subs=[]; for(const sp of st.subs) for(const x of sp.beats){ if(x.s==null){ x.s=Math.max(0,(x.a||0)-8); x.e=Math.min(360,(x.a||0)+8); delete x.a; } if(!x.scenes) x.scenes=[]; if(!x.cast) x.cast=[]; } return st; }
+let story; try{ story=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!story||!story.beats) story=sample();
+normSubs(story);
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(story)); }catch(e){} }
+const undoStack=[]; let typingSnap=null;
+function snap(){ undoStack.push(JSON.stringify(story)); if(undoStack.length>80) undoStack.shift(); }
+function undo(){ if(!undoStack.length){ toast('Nothing to undo',false); return; } story=normSubs(JSON.parse(undoStack.pop())); fixSel(); save(); all(); }
+const ch=id=>story.chars.find(c=>c.id===id);
+const beatData=k=>story.beats[k];
+function findScene(id){ for(const b of BEATS){ const sc=story.beats[b.k].scenes, j=sc.findIndex(s=>s.id===id); if(j>=0) return {b,s:sc[j],j}; }
+  for(const sp of story.subs) for(const x of sp.beats){ const j=x.scenes.findIndex(s=>s.id===id); if(j>=0) return {b:BK[x.k],s:x.scenes[j],j,sp,x}; } return null; }
+const sceneList=f=> f.x? f.x.scenes : beatData(f.b.k).scenes;
+const allScenes=()=>BEATS.flatMap(b=>story.beats[b.k].scenes.map((s,j)=>({b,s,j})));
+// subplots: each beat is one of the 16 template beats (its role), spanning its own stretch of time against the main plot
+const subOf=id=>story.subs.find(s=>s.id===id);
+function findSb(id){ for(const sp of story.subs){ const j=sp.beats.findIndex(x=>x.id===id); if(j>=0) return {sp,x:sp.beats[j],j}; } return null; }
+const sortSub=sp=>sp.beats.sort((a,b)=>BK[a.k].i-BK[b.k].i);
+const midOf=x=>(x.s+x.e)/2;
+const spanOf=x=>({s:x.s,e:x.e,a:midOf(x)});   // shaped like a main beat, for sceneAngle
+const during=x=>BEATS.filter(b=>b.s<x.e-.01&&b.e>x.s+.01);   // the main beats it overlaps
+const duringText=x=>{ const d=during(x); return d.length? d.length===1? d[0].n : `${d[0].n} → ${d[d.length-1].n}` : ''; };
+const echoOf=x=>{ const d=during(x); return d.some(m=>m.k===x.k)? 'same' : d.some(m=>BK[x.k].mir===m.k)? 'mirror' : null; };
+const concurrent=b=>story.subs.flatMap(sp=>sp.beats.filter(x=>during(x).includes(b)).map(x=>({sp,x})));
+const nextHolder=o=> o.startsWith('sb:')? findSb(o.slice(3)).x : beatData(o);
+const subLimits=(sp,x)=>{ const j=sp.beats.indexOf(x); return [j>0? sp.beats[j-1].e : 0, j<sp.beats.length-1? sp.beats[j+1].s : 360]; };
+const MINW=3;   // the shortest a subplot beat can be, in degrees
+const touches=(x,y)=>!!(x&&y&&y.s-x.e<.25);   // two subplot beats back to back
+// a new beat starts on its main-plot twin, trimmed to fit between its neighbours
+function placeSb(sp,k){ const i=BK[k].i, prev=[...sp.beats].reverse().find(x=>BK[x.k].i<i), next=sp.beats.find(x=>BK[x.k].i>i);
+  const lo=prev?prev.e:0, hi=next?next.s:360; let s=Math.max(lo,BK[k].s+1), e=Math.min(hi,BK[k].e-1);
+  if(e-s<MINW){ const w=Math.min(16,hi-lo), m=(lo+hi)/2; s=m-w/2; e=m+w/2; } return [s,e]; }
+const appearances=cid=>BEATS.filter(b=>story.beats[b.k].cast.some(x=>x.c===cid)).map(b=>({b,m:story.beats[b.k].cast.find(x=>x.c===cid).m}));
+const sbAppearances=cid=>story.subs.flatMap(sp=>sp.beats.filter(x=>(x.cast||[]).some(y=>y.c===cid)).map(x=>({sp,x,m:x.cast.find(y=>y.c===cid).m})));
+const initials=n=>n.replace(/^(the|captain)\s+/i,'').split(/[\s,]+/).filter(Boolean).slice(0,1).map(w=>w[0].toUpperCase()).join('')||'?';
+
+/* ================= helpers ================= */
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const trunc=(s,n)=>s.length>n? s.slice(0,n-1)+'…' : s;
+function wrapLines(s,n,max=3){ const w=String(s).split(/\s+/), out=[]; let cur='';
+  for(const x of w){ if(cur && (cur+' '+x).length>n){ out.push(cur); cur=x; } else cur=cur? cur+' '+x : x; }
+  if(cur) out.push(cur);
+  if(out.length>max){ const keep=out.slice(0,max); keep[max-1]=trunc(out.slice(max-1).join(' '),n); return keep; } return out; }
+const WEAK=/^\s*(and then|then|and|after that|next|later|meanwhile)\b/i;
+const word=v=> v==='therefore'?'<span class="cw">therefore</span>' : v==='but'?'<span class="cw but">but</span>' : '<span class="cw weak">and then?</span>';
+const cycle=v=> v==='therefore'?'but' : v==='but'?'' : 'therefore';
+function toast(msg,canUndo=true){ const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg; document.getElementById('toastUndo').style.display=canUndo?'':'none'; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),3200); }
+
+/* ================= camera ================= */
+const cv=document.getElementById('cv'), worldG=document.getElementById('world'), frontG=document.getElementById('front');
+const R=300; let W=0,H=0, cam={x:0,y:0,k:1}, kFit=1, anim=0;
+const PW=360, panelOpen=()=>document.body.classList.contains('panel');
+const VW=()=>W-(panelOpen()?PW:0);
+function measure(){ const r=cv.getBoundingClientRect(); W=r.width; H=r.height; kFit=Math.min(VW(),H)/(2*R+330); }
+const S=(x,y)=>({x:VW()/2+(x-cam.x)*cam.k, y:H/2+(y-cam.y)*cam.k});
+const toW=(sx,sy)=>({x:cam.x+(sx-VW()/2)/cam.k, y:cam.y+(sy-H/2)/cam.k});
+const rad=a=>a*Math.PI/180;
+const WP=(a,r=R)=>({x:r*Math.sin(rad(a)), y:-r*Math.cos(rad(a))});
+function P(a,off=0){ const c=S(0,0), r=R*cam.k+off; return {x:c.x+r*Math.sin(rad(a)), y:c.y-r*Math.cos(rad(a)), a}; }
+function arc(a1,a2,off=0){ const p=P(a1,off), q=P(a2,off), r=Math.max(1,R*cam.k+off), large=(a2-a1)>180?1:0;
+  return `M${p.x.toFixed(1)},${p.y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 ${large} 1 ${q.x.toFixed(1)},${q.y.toFixed(1)}`; }
+function sector(a1,a2,r1,r2){ const c=S(0,0), pt=(a,r)=>`${(c.x+r*Math.sin(rad(a))).toFixed(1)},${(c.y-r*Math.cos(rad(a))).toFixed(1)}`, large=(a2-a1)>180?1:0;
+  return r1<1? `M${c.x.toFixed(1)},${c.y.toFixed(1)} L${pt(a1,r2)} A${r2},${r2} 0 ${large} 1 ${pt(a2,r2)} Z`
+             : `M${pt(a1,r2)} A${r2},${r2} 0 ${large} 1 ${pt(a2,r2)} L${pt(a2,r1)} A${r1},${r1} 0 ${large} 0 ${pt(a1,r1)} Z`; }
+// scenes sit along their beat, leaving room around the beat's own node (and its cast badges) and the link chips at each end
+function sceneAngle(b,j,n){ const px=d=>d/(rad(1)*R*cam.k), pad=Math.min(px(34),(b.e-b.s)*.12), gap=Math.min(px(42),(b.e-b.s)*.2);
+  const L1=Math.max(0,(b.a-gap)-(b.s+pad)), L2=Math.max(0,(b.e-pad)-(b.a+gap)), u=(L1+L2)*(j+.5)/n;
+  return u<L1? b.s+pad+u : b.a+gap+(u-L1); }
+const subOffK=(j,k)=>Math.min(R*k*(.24+.09*j),170+100*j), subOff=j=>subOffK(j,cam.k);   // how far inside the main ring subplot j sits, in pixels
+const zoom=()=>cam.k/kFit, lvl=()=> zoom()<1.7?0 : zoom()<3.4?1 : 2;
+const onScreen=(p,m=60)=>p.x>-m&&p.x<VW()+m&&p.y>-m&&p.y<H+m;
+function flyTo(x,y,k,ms=520){
+  cancelAnimationFrame(anim); wz=null; const a={...cam}, t0=performance.now(), lk0=Math.log(a.k), lk1=Math.log(k);
+  const step=now=>{ const u=Math.min(1,(now-t0)/ms), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    cam.x=a.x+(x-a.x)*e; cam.y=a.y+(y-a.y)*e; cam.k=Math.exp(lk0+(lk1-lk0)*e); render(); if(u<1) anim=requestAnimationFrame(step); };
+  anim=requestAnimationFrame(step); }
+function fit(){ measure(); flyTo(0,0,kFit); }
+function beatK(b){ return Math.min(14*kFit, .62*VW()/(rad(b.e-b.s)*R)); }
+function flyBeat(b){ measure(); const w=WP(b.a); flyTo(w.x,w.y,beatK(b)); }
+function flyAct(i){ measure(); const w=WP(45+90*i,R*.62); flyTo(w.x,w.y,Math.min(VW(),H-30)/(R*1.25+230)); }
+function flySb(id){ const f=findSb(id); if(!f) return; measure(); const j=story.subs.indexOf(f.sp), k=Math.max(3.6*kFit,Math.min(14*kFit,(.5*VW()/rad(f.x.e-f.x.s)+170+100*j)/R)), off=subOffK(j,k), w=WP(midOf(f.x),R-off*.5/k); flyTo(w.x,w.y,k); }
+
+/* ================= selection ================= */
+let sel=null;   // {t:'act',i} | {t:'beat',k} | {t:'scene',id} | {t:'cast'} | {t:'char',id}
+let hoverKey=null;
+function fixSel(){ if(!sel) return; if(sel.t==='scene'&&!findScene(sel.id)) sel=null; if(sel.t==='char'&&!ch(sel.id)) sel={t:'cast'}; if(sel.t==='sb'&&!findSb(sel.id)) sel=null; if(sel.t==='sub'&&!subOf(sel.id)) sel={t:'subs'}; }
+const selBeat=()=> sel? sel.t==='beat'? BK[sel.k] : sel.t==='scene'? (f=>f&&!f.x? f.b : null)(findScene(sel.id)) : null : null;
+function open(s,fly=true){ sel=s; tlScrollTo=true; peekClear(); renderPanel(); measure();
+  if(fly){ if(s.t==='beat') flyBeat(BK[s.k]); else if(s.t==='scene'){ const f=findScene(s.id); if(f) f.x? flySb(f.x.id) : flyBeat(f.b); } else if(s.t==='act') flyAct(s.i); else if(s.t==='sb') flySb(s.id); else if((s.t==='sub'||s.t==='subs')&&zoom()>1.2) fit(); else if(s.t==='cast'&&zoom()>1.2) fit(); }
+  render(); renderTL(); }
+function close(){ sel=null; renderPanel(); render(); renderBar(); renderTL(); }
+
+/* ================= render the map ================= */
+/* ================= patch the map instead of replacing it =================
+   Each element is matched to the one it was in the last frame (by what it is and what it belongs to),
+   so it keeps its place and its transitions. New ones fade in; ones that are gone fade out. */
+const _tpl=document.createElementNS('http://www.w3.org/2000/svg','svg');
+const SIGA=['data-o','data-beat','data-sb','data-scene','data-char','data-act','data-sub','data-sbend','data-sbjoin','data-cast'];
+const sigOf=n=> n.tagName+'|'+(n.getAttribute('class')||'').replace(/\b(sel|echo|empty|weak|but|on|enter)\b/g,'').replace(/\s+/g,' ').trim()+'|'+SIGA.map(a=>n.getAttribute(a)||'').join(',');
+function syncAttrs(el,n){
+  for(const a of n.attributes) if(el.getAttribute(a.name)!==a.value) el.setAttribute(a.name,a.value);
+  for(const a of [...el.attributes]) if(!n.hasAttribute(a.name)) el.removeAttribute(a.name); }
+// a ghost drawn with an older camera, moved to where the current camera would put it
+function ghostAt(g){ const c=g._cam, s=cam.k/c.k, tx=VW()/2+(c.x-cam.x)*cam.k-VW()/2*s, ty=H/2+(c.y-cam.y)*cam.k-H/2*s; g.setAttribute('transform',`translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${s.toFixed(5)})`); }
+function patch(root,html){
+  _tpl.innerHTML=html;
+  const live=root._live||new Map(), next=new Map(), seen=Object.create(null), entering=[];
+  let prev=null;
+  for(const n of [..._tpl.children]){
+    const s=sigOf(n), key=s+'#'+(seen[s]=(seen[s]||0)+1); let el=live.get(key);
+    if(el){ live.delete(key); syncAttrs(el,n); if(el.innerHTML!==n.innerHTML) el.innerHTML=n.innerHTML; }
+    else { el=n; el.classList.add('enter'); entering.push(el); }
+    next.set(key,el);
+    const want= prev? prev.nextSibling : root.firstChild; if(want!==el) root.insertBefore(el,want);
+    prev=el; }
+  // gone: fade out in a ghost layer that keeps following the camera, so it shrinks or grows with the map as it goes
+  if(live.size){ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','ghost'); g._cam=root._cam||{...cam};
+    for(const el of live.values()) g.appendChild(el); root.appendChild(g); ghostAt(g); g.getBoundingClientRect(); g.style.opacity=0; setTimeout(()=>g.remove(),320); }
+  for(const g of root.querySelectorAll(':scope>.ghost')) ghostAt(g);
+  root._live=next; root._cam={...cam};
+  if(entering.length){ getComputedStyle(entering[0]).opacity; for(const el of entering) el.classList.remove('enter'); } }
+
+// zoomed out, subplots stay hidden unless you are working on one
+const subsVisible=()=> lvl()>0 || !!sel&&(/^(subs?|sb)$/.test(sel.t) || (sel.t==='scene'&&!!(findScene(sel.id)||{}).x));
+// band thickness grows with the zoom, as far as the gap between rings allows
+const bandW=()=>Math.max(12,Math.min(22,R*cam.k*.05)), subW=()=>Math.max(7,Math.min(16,R*cam.k*.09*.55));
+function render(){
+  if(!W) measure();
+  const L=lvl(), k=cam.k, c=S(0,0), rR=R*k, out=rR+(L?120:40);   // act backgrounds: a circle just past the ring (zoomed in, just past the labels)
+  let back='', mid='', top='', labels='', hub='';   // back + mid sit under the hover highlights; labels, top and hub sit above them
+  const sb=selBeat(), sAct= sel&&sel.t==='act'? sel.i : -1;
+  // Everything on the map carries data-o: the keys of what it belongs to (b-beat, s-subplot beat, c-scene, u-subplot, a-act).
+  // Details (class dt + a k-category) stay hidden until what they belong to is hovered, open, or switched on in the Show menu.
+  // act quadrants
+  ACTS.forEach((A,i)=>{ back+=`<path class="wedge ${sAct===i?'sel':''}" data-act="${i}" fill="${A.col}" d="${sector(90*i,90*i+90,0,out)}"/>`; });
+  // the two axes: world (known / unknown) and self (old / new)
+  const ax=(a)=>{ const p=P(a,out-rR), q=P(a+180,out-rR); return `<line class="axis" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"/>`; };
+  back+=ax(0)+ax(90);
+  // axis labels sit above the act highlights, on a soft pill that shows while an act is hovered or open
+  if(L>0){ const al=(a,t)=>{ const p=P(a,-rR*.42), w=t.length*7.7+(a%180?18:34); return `<g class="axg"><rect class="axp" x="${(p.x-w/2).toFixed(1)}" y="${(p.y-10).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="10"/><text class="axl" x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="middle">${t}</text></g>`; };
+    labels+=al(0,'THE KNOWN')+al(180,'THE UNKNOWN')+al(90,'THE OLD SELF')+al(270,'THE NEW SELF'); }
+  // acts as quiet two-line labels in their quadrant (no pill): ACT 1 over its name, in the act's colour; with room, what is true for the hero in this act underneath
+  if(rR>130) ACTS.forEach((A,i)=>{ const p=P(45+90*i,-rR*.56), on=sAct===i, hd=story.acts[i].head||'';
+    const hl= rR>200&&hd? wrapLines(hd,Math.round(Math.max(20,Math.min(34,rR*.075))),3) : [], sh=hl.length*14, y0=p.y-sh/2;
+    const w=Math.max(A.name.length*7.2,44,...hl.map(t=>t.length*5.9))+16;
+    hub+=`<g class="actchip ${on?'sel':''}" data-act="${i}" data-o="a-${i}" transform="translate(${p.x.toFixed(1)},${y0.toFixed(1)})"><rect class="ah" x="${(-w/2).toFixed(1)}" y="-19" width="${w.toFixed(1)}" height="${36+sh}" rx="8" fill="${A.col}"/><text class="an" text-anchor="middle" y="-4" fill="${A.col}">${esc(A.n.toUpperCase())}</text><text class="at" text-anchor="middle" y="11" fill="${A.col}">${esc(A.name)}</text></g>`;
+    hl.forEach((t,j)=>{ hub+=`<text class="acthead" data-act="${i}" data-o="a-${i}" x="${p.x.toFixed(1)}" y="${(y0+29+j*14).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`; }); });
+  if(onScreen(c,80)){ const n=story.chars.length;
+    hub+=`<g class="hub" data-cast="1" data-o="h" transform="translate(${c.x.toFixed(1)},${c.y.toFixed(1)})"><circle r="38" fill="#fff" stroke="${sel&&(sel.t==='cast'||sel.t==='char')?'var(--ink)':'#d6d2c8'}" stroke-width="1.5"/>`
+      + `<text text-anchor="middle" y="-1" font-size="12" font-weight="650" fill="#1d1d1f">Cast</text><text text-anchor="middle" y="13" font-size="10.5" fill="#6e6c66">${n} in cast</text></g>`; }
+  mid+=`<circle class="ring" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${rR.toFixed(1)}"/>`;
+  const bw=bandW();
+  // label boxes already placed this frame, so later labels can step around them
+  const boxes=[], boxAt=(x,anchor,w,y1,y2)=>{ const x1= anchor==='start'? x : anchor==='end'? x-w : x-w/2; return {x1,x2:x1+w,y1,y2}; }, hits=b=>boxes.some(o=>b.x1<o.x2&&b.x2>o.x1&&b.y1<o.y2&&b.y2>o.y1);
+  // BEATS: fixed bands around the ring, four to an act
+  for(const b of BEATS){
+    const d=beatData(b.k), isSel=sb===b, g=.7, ob='b-'+b.k;
+    mid+=`<path class="band ${isSel?'sel':''}" data-o="${ob}" d="${arc(b.s+g,b.e-g)}" stroke="${ACTS[b.act].col}" stroke-width="${bw}"/>`;
+    mid+=`<path class="bandhit" data-beat="${b.k}" data-o="${ob}" d="${arc(b.s+g,b.e-g)}" stroke-width="${bw+14}"><title>${esc(b.n)}</title></path>`;
+    // the beat's node
+    const p=P(b.a), nr= L===0? 9 : 11, col=ACTS[b.act].col;
+    let row=null;   // zoomed in: the cast sits in a row with the beat's label, outside the ring, clear of the scenes inside it
+    if(onScreen(p)){
+      top+=`<g class="node ${isSel?'sel':''}" data-beat="${b.k}" data-o="${ob}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><circle class="nb" r="${nr}" fill="${col}"/><text text-anchor="middle" y="3.5">${b.i+1}</text></g>`;
+      // label outside the ring: the name always sits next to the node; what happens in your story is a detail, further out
+      const lp=P(b.a,nr+12), dx=Math.sin(rad(b.a)), dy=-Math.cos(rad(b.a)), up=dy<-.3;
+      const anchor= dx>.1?'start': dx<-.1?'end':'middle';
+      const name=wrapLines(b.n,L===0?16:30,2), sub= L>0? wrapLines(d.text||'What happens here, in your story?',L===2?34:28,L===2?4:3) : [];
+      // outward from the node: the name, then the cast row (if any), then what happens; so the row never floats off when the text is hidden
+      const nc= L>0? d.cast.length : 0, lh=15, nH=lh*(name.length-1), nTop= up? lp.y-2-nH : dy>.3? lp.y+12 : lp.y+4-nH/2;
+      const rowY= nc? (up? nTop-24 : nTop+nH+16) : null, tTop= up? (nc? rowY-15 : nTop-lh)-(sub.length-1)*lh : (nc? rowY+23 : nTop+name.length*lh);
+      name.forEach((t,j)=>{ labels+=`<text class="bl${L===0?' dt k-name':''}" data-beat="${b.k}" data-o="${ob}" x="${lp.x.toFixed(1)}" y="${(nTop+j*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`; });
+      sub.forEach((t,j)=>{ labels+=`<text class="bsub dt k-text${d.text?'':' empty'}" data-o="${ob}" x="${lp.x.toFixed(1)}" y="${(tTop+j*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`; });
+      if(nc){ const span=(nc-1)*21, x0= anchor==="start"? lp.x+9 : anchor==="end"? lp.x-9-span : lp.x-span/2; row={x0, y:rowY}; }
+    }
+    // who's here: badges coloured by the mask they wear in this beat (a detail)
+    if(L>0){ d.cast.forEach((x,j)=>{ const C=ch(x.c); if(!C) return; const q= row? {x:row.x0+j*21, y:row.y} : P(b.a,-30-j*22); if(!onScreen(q)) return;
+        top+=`<g class="badge dt k-cast" data-char="${C.id}" data-o="${ob}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${esc(C.name)} as ${ARCH[x.m].n}</title>${C.kind&&C.kind!=='person'?`<rect x="-9" y="-9" width="18" height="18" rx="4" fill="${ARCH[x.m].col}" stroke="#fff" stroke-width="1.5"/>`:`<circle r="9" fill="${ARCH[x.m].col}" stroke="#fff" stroke-width="1.5"/>`}<text text-anchor="middle" y="3.3">${esc(initials(C.name))}</text></g>`; }); }
+    // SCENES: points inside the beat, in order; their titles are details
+    if(L===2){ const sc=d.scenes;
+      sc.forEach((s,j)=>{ const a=sceneAngle(b,j,sc.length), q=P(a); if(!onScreen(q)) return;
+        const isS=sel&&sel.t==='scene'&&sel.id===s.id;
+        top+=`<g class="scene ${isS?'sel':''}" data-scene="${s.id}" data-o="c-${s.id}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${esc(s.title||'untitled scene')}</title><circle r="12" fill="transparent"/><circle class="sd" r="6" stroke="${ACTS[b.act].col}"/></g>`;
+        const lp=P(a,-20), lines=wrapLines(s.title||'untitled scene',22,3);
+        const ddx=Math.sin(rad(a)), anchor= ddx>.3?'end': ddx<-.3?'start':'middle';
+        const idy=Math.cos(rad(a)), sh=14*(lines.length-1), sy= idy<-.3? lp.y-sh-2 : idy>.3? lp.y+10 : lp.y+4-sh/2;   // grow away from the ring
+        boxes.push(boxAt(lp.x,anchor,Math.max(...lines.map(t=>t.length*6.5)),sy-11,sy+sh+4));
+        lines.forEach((t,m)=>labels+=`<text class="sl dt k-scn" data-o="c-${s.id} ${ob}" x="${lp.x.toFixed(1)}" y="${(sy+m*14).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`); }); }
+  }
+  // SUBPLOTS: inner rings, drawn like the main thread. Each beat is a band (its stretch of time), labelled with the role it plays in its own journey
+  // up close, subplot scene titles sit inside their rings: register them first so subplot labels step around them too
+  if(L===2&&subsVisible()) story.subs.forEach((sp,j)=>{ const off=-subOff(j); for(const x of sp.beats){ const sc=x.scenes; sc.forEach((s,i)=>{ const a=sceneAngle(spanOf(x),i,sc.length), lp=P(a,off-18), lines=wrapLines(s.title||'untitled scene',22,2), ddx=Math.sin(rad(a)), anchor= ddx>.3?'end': ddx<-.3?'start':'middle', idy=Math.cos(rad(a)), sh=14*(lines.length-1), sy= idy<-.3? lp.y-sh-2 : idy>.3? lp.y+10 : lp.y+4-sh/2; boxes.push(boxAt(lp.x,anchor,Math.max(...lines.map(t=>t.length*6.5)),sy-11,sy+sh+4)); }); } });
+  if(subsVisible()) story.subs.forEach((sp,j)=>{ const off=-subOff(j), rr=rR+off, col=sp.col, ou='u-'+sp.id; if(rr<50) return;
+    const isSub=sel&&sel.t==='sub'&&sel.id===sp.id, bs=sp.beats, sw=subW(), gapPx=R*k*.09;
+    mid+=`<circle class="subring ${isSub?'sel':''}" data-o="${ou}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${rr.toFixed(1)}" stroke="${col}"/>`;
+    mid+=`<circle class="subhit" data-sub="${sp.id}" data-o="${ou}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${rr.toFixed(1)}" stroke-width="${Math.min(L===0?22:30, gapPx-2).toFixed(1)}"><title>${esc(sp.name)}</title></circle>`;
+    const np=P(0,off), nt=trunc(sp.name,26), nw=nt.length*6.3+18;   // its name, on the ring at the top
+    if(onScreen(np)) top+=`<g class="subpill${L===0?' dt k-name':''}" data-sub="${sp.id}" data-o="${[ou,...bs.map(x=>'s-'+x.id)].join(' ')}" transform="translate(${np.x.toFixed(1)},${np.y.toFixed(1)})"><rect x="${(-nw/2).toFixed(1)}" y="-9" width="${nw.toFixed(1)}" height="18" rx="9" fill="${col}"/><text text-anchor="middle" y="3.6">${esc(nt)}</text></g>`;
+    // gaps between beats: the subplot is quiet here
+    if(L>0) for(let m=0;m<bs.length-1;m++){ const x=bs[m], y=bs[m+1]; if(y.s-x.e>.8) mid+=`<path class="sgap" data-o="${ou}" d="${arc(x.e,y.s,off)}" stroke="${col}"/>`; }
+    bs.forEach((x,m)=>{ const tb=BK[x.k], am=midOf(x), isS=sel&&sel.t==='sb'&&sel.id===x.id, ec=echoOf(x), os='s-'+x.id;
+      // a soft wedge out to the main ring: the stretch of the main plot this beat runs alongside (a detail)
+      back+=`<path class="sspan dt k-sub ${ec?'echo':''}" data-o="${os}" d="${sector(x.s,x.e,rr,rR)}" fill="${col}"/>`;
+      mid+=`<path class="sband ${isS?'sel':''}" data-o="${os}" d="${arc(x.s+.35,x.e-.35,off)}" stroke="${col}" stroke-width="${sw}"/>`;
+      const tip=`${esc(sp.name)}: ${esc(tb.n)}, during ${esc(duringText(x))}. Drag to move it in time.`;
+      mid+=`<path class="sbhit" data-sb="${x.id}" data-o="${os}" d="${arc(x.s,x.e,off)}" stroke-width="${Math.min(sw+14, gapPx-2).toFixed(1)}"><title>${tip}</title></path>`;
+      const q=P(am,off);
+      if(onScreen(q)){ const r= L===0? Math.max(6,sw/2+1.5) : 9.5;
+        top+=`<g class="sbn ${isS?'sel':''}" data-sb="${x.id}" data-o="${os}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${tip}</title><circle r="${r+4}" fill="transparent"/><circle class="d" r="${r}" fill="${col}"/>${L?`<text text-anchor="middle" y="3.3">${tb.i+1}</text>`:''}</g>`;
+        if(L>0){ // its role and (closer in) what happens: toward the centre at mid zoom, toward the main ring up close (scenes take the inside)
+          // its label block (role, who's here, what happens), on whichever side of the ring is clear: preferred toward the centre at mid zoom,
+          // toward the main ring up close; if that side would run into a scene title (or another label), it takes the other side
+          const role=wrapLines(tb.n,22,2), txt=wrapLines(x.text||'What happens here?',28,2), cast=(x.cast||[]).filter(y=>ch(y.c)), nc=cast.length, lh=13, rH=lh*(role.length-1), span=(nc-1)*17;
+          const lay=out=>{ const dx=Math.sin(rad(am)), dy=-Math.cos(rad(am)), lp=P(am, out? off+r+9 : off-r-9), ox= out? dx : -dx, oy= out? dy : -dy, anchor= ox>.25?'start': ox<-.25?'end':'middle', up=oy<-.3;
+            const rTop= up? lp.y-2-rH : oy>.3? lp.y+12 : lp.y+4-rH/2, rowY= nc? (up? rTop-21 : rTop+rH+14) : 0, tTop= up? (nc? rowY-13 : rTop-lh)-(txt.length-1)*lh : (nc? rowY+20 : rTop+role.length*lh);
+            const w=Math.max(...role.map(t=>t.length*6), ...txt.map(t=>t.length*5.6), nc? span+15 : 0), y1= up? tTop-11 : rTop-11, y2= up? rTop+rH+4 : tTop+(txt.length-1)*lh+4;
+            return {lp,anchor,rTop,rowY,tTop,box:boxAt(lp.x,anchor,w,y1,y2)}; };
+          const pref= L===2, A1=lay(pref), A2=lay(!pref), Lb= !hits(A1.box)? A1 : !hits(A2.box)? A2 : A1; boxes.push(Lb.box);
+          const {lp,anchor,rTop,rowY,tTop}=Lb;
+          role.forEach((t,i)=>labels+=`<text class="sbl${zoom()<2.3?' dt k-sub':''}" data-o="${os}" x="${lp.x.toFixed(1)}" y="${(rTop+i*lh).toFixed(1)}" text-anchor="${anchor}" fill="${col}">${esc(t)}</text>`);
+          txt.forEach((t,i)=>labels+=`<text class="bsub${x.text?'':' empty'} sbt dt k-text" data-o="${os}" x="${lp.x.toFixed(1)}" y="${(tTop+i*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`);
+          if(nc){ const x0= anchor==='start'? lp.x+7.5 : anchor==='end'? lp.x-7.5-span : lp.x-span/2;
+            cast.forEach((y,i)=>{ const C=ch(y.c), A=ARCH[y.m], bx=x0+i*17;
+              top+=`<g class="badge sm dt k-cast" data-char="${C.id}" data-o="${os}" transform="translate(${bx.toFixed(1)},${rowY.toFixed(1)})"><title>${esc(C.name)} as ${A.n}</title>${C.kind&&C.kind!=='person'?`<rect x="-7.5" y="-7.5" width="15" height="15" rx="3.5" fill="${A.col}" stroke="#fff" stroke-width="1.5"/>`:`<circle r="7.5" fill="${A.col}" stroke="#fff" stroke-width="1.5"/>`}<text text-anchor="middle" y="2.8">${esc(initials(C.name))}</text></g>`; }); } } }
+      // handles at each end: drag to stretch or shorten
+      if(L>0) for(const w of ['s','e']){ if(w==='s'? touches(bs[m-1],x) : touches(x,bs[m+1])) continue;   // a shared edge gets one joint handle instead (below)
+        const h=P(x[w],off); if(onScreen(h)) top+=`<circle class="sbend dt k-sub" data-o="${os}" data-sb="${x.id}" data-sbend="${w}" cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="4.5" stroke="${col}"><title>Drag to change when this ${w==='s'?'starts':'ends'}</title></circle>`; }
+      // its scenes, along the band
+      if(L===2){ const sc=x.scenes;
+        sc.forEach((s,i)=>{ const a=sceneAngle(spanOf(x),i,sc.length), q2=P(a,off); if(!onScreen(q2)) return; const isSc=sel&&sel.t==='scene'&&sel.id===s.id;
+          top+=`<g class="scene ${isSc?'sel':''}" data-scene="${s.id}" data-o="c-${s.id}" transform="translate(${q2.x.toFixed(1)},${q2.y.toFixed(1)})"><title>${esc(s.title||'untitled scene')}</title><circle r="11" fill="transparent"/><circle class="sd" r="5.5" stroke="${col}"/></g>`;
+          const lp=P(a,off-18), lines=wrapLines(s.title||'untitled scene',22,2), ddx=Math.sin(rad(a)), anchor= ddx>.3?'end': ddx<-.3?'start':'middle';
+          const idy=Math.cos(rad(a)), sh=14*(lines.length-1), sy= idy<-.3? lp.y-sh-2 : idy>.3? lp.y+10 : lp.y+4-sh/2;
+          lines.forEach((t,i)=>labels+=`<text class="sl dt k-scn" data-o="c-${s.id} ${os}" x="${lp.x.toFixed(1)}" y="${(sy+i*14).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`); }); }
+    });
+    // where two beats touch: one joint handle that moves the shared edge, shortening one as it lengthens the other
+    if(L>0) for(let m=0;m<bs.length-1;m++){ const x=bs[m], y=bs[m+1]; if(!touches(x,y)) continue; const hl=sw/2+6, p1=P(x.e,off-hl), p2=P(x.e,off+hl); if(!onScreen(p1)) continue;
+      const ln=(cls,extra)=>`<line class="${cls}" x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" ${extra}/>`;
+      top+=`<g class="sbjoin dt k-sub" data-o="s-${x.id} s-${y.id}" data-sbjoin="${x.id}|${y.id}"><title>Drag to move where ${esc(BK[x.k].n)} ends and ${esc(BK[y.k].n)} begins</title>${ln('jo',`stroke="${col}"`)}${ln('ji','')}${ln('jh','')}</g>`; }
+    // therefore / but between this subplot's beats: at the join, or in the middle of the quiet stretch
+    if(L>0) for(let m=0;m<bs.length-1;m++){ const x=bs[m], y=bs[m+1], v=x.next, ga=(x.e+y.s)/2, tight=(y.s-x.e)*rad(1)*rr<90, p=P(ga, tight? off-25 : off); if(!onScreen(p)) continue;
+      const label=v||'and then?', w= v==='therefore'?74: v==='but'?36:70;
+      top+=`<g class="chip dt k-links ${v==='but'?'but':''} ${v?'':'weak'}" data-o="s-${x.id} s-${y.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><title>${esc(BK[x.k].n)} → ${esc(BK[y.k].n)}</title><rect x="${-w/2}" y="-9.5" width="${w}" height="19" rx="9.5"/><text text-anchor="middle" y="3.4">${label.toUpperCase()}</text></g>`; }
+  });
+  // LINKS: therefore / but between each beat and the next (details: they belong to both beats)
+  for(const b of BEATS){ if(b.i===15) continue; const v=beatData(b.k).next, p=P(b.e), o2=`b-${b.k} b-${BEATS[b.i+1].k}`; if(!onScreen(p)) continue;
+    if(L===0){ top+=`<circle class="ldot dt k-links" data-o="${o2}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${v==='therefore'?'#1d1d1f':v==='but'?'#b45309':'#fff'}" stroke="${v?'#fff':'#b42318'}" stroke-width="1.5" ${v?'':'stroke-dasharray="2 2"'}><title>${v||'and then?'}: ${esc(b.n)} → ${esc(BEATS[b.i+1].n)}</title></circle>`; continue; }
+    const label=v||'and then?', w= v==='therefore'?74: v==='but'?36:70;
+    top+=`<g class="chip dt k-links ${v==='but'?'but':''} ${v?'':'weak'}" data-o="${o2}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><title>${esc(b.n)} → ${esc(BEATS[b.i+1].n)}</title><rect x="${-w/2}" y="-9.5" width="${w}" height="19" rx="9.5"/><text text-anchor="middle" y="3.4">${label.toUpperCase()}</text></g>`; }
+  patch(worldG,back+mid); patch(frontG,hub+labels+top);   // act labels and the hub at the back, so hover text reads over them
+  // up close, the beat in the middle of the screen shows its details without a hover
+  autoO=[]; autoT=[]; if(L===2){ const a=angleAt(VW()/2,H/2), cb=BEATS.find(x=>a>=x.s&&a<x.e); if(cb) autoO=['b-'+cb.k]; if(cb&&subsVisible()) for(const sp of story.subs) for(const x of sp.beats) if(x.s<cb.e&&x.e>cb.s) autoT.push('s-'+x.id); }
+  renderPeek(); updateVis();
+}
+
+/* ================= what shows: hover, focus and the Show menu ================= */
+let autoT=[], autoO=[], mapHov=null, hovT=0;
+const show={name:false,text:false,cast:false,links:false,sub:false,scn:false};
+const visStyle=document.createElement('style'); document.head.appendChild(visStyle);
+const peekKeys=p=> !p? [] : p.t==='beat'? ['b-'+p.k] : p.t==='sb'? ['s-'+p.id] : p.t==='scene'? ['c-'+p.id] : [];
+// what an open item lights up (lit), and whose details it shows (det)
+function focusOf(){
+  if(!sel) return null; const s=sel, scn=xs=>xs.map(y=>'c-'+y.id);
+  const beatLit=b=>{ const o=['b-'+b.k, ...scn(beatData(b.k).scenes)]; if(b.i>0) o.push('b-'+BEATS[b.i-1].k); if(b.i<15) o.push('b-'+BEATS[b.i+1].k); for(const {x} of concurrent(b)) o.push('s-'+x.id); return o; };
+  const sbLit=(sp,x)=>{ const i=sp.beats.indexOf(x), o=['s-'+x.id,'u-'+sp.id, ...scn(x.scenes), ...during(x).map(b=>'b-'+b.k)]; if(i>0) o.push('s-'+sp.beats[i-1].id); if(i<sp.beats.length-1) o.push('s-'+sp.beats[i+1].id); return o; };
+  if(s.t==='beat'){ const b=BK[s.k]; return {lit:beatLit(b), det:['b-'+b.k]}; }
+  if(s.t==='scene'){ const f=findScene(s.id); if(!f) return null; return f.x? {lit:sbLit(f.sp,f.x), det:['s-'+f.x.id,'c-'+s.id]} : {lit:beatLit(f.b), det:['b-'+f.b.k,'c-'+s.id]}; }
+  if(s.t==='act'){ const bs=BEATS.filter(b=>b.act===s.i); return {lit:['a-'+s.i, ...bs.flatMap(b=>['b-'+b.k, ...scn(beatData(b.k).scenes)])], det:bs.map(b=>'b-'+b.k)}; }
+  if(s.t==='sb'){ const f=findSb(s.id); return f? {lit:sbLit(f.sp,f.x), det:['s-'+s.id]} : null; }
+  if(s.t==='sub'){ const sp=subOf(s.id); return sp? {lit:['u-'+sp.id, ...sp.beats.flatMap(x=>['s-'+x.id, ...scn(x.scenes)])], det:sp.beats.map(x=>'s-'+x.id)} : null; }
+  if(s.t==='char'){ const ks=[...appearances(s.id).map(a=>'b-'+a.b.k), ...sbAppearances(s.id).map(a=>'s-'+a.x.id)]; return {lit:['h',...ks], det:[], cast:ks}; }
+  return null; }
+// rewrite one small style sheet instead of the map, so details fade in and out
+function updateVis(){
+  const f=focusOf(), hov= mapHov? mapHov.split(' ') : peekKeys(peek), det=new Set([...(f?f.det:[]), ...hov, ...autoO]);
+  const q=k=>`[data-o~="${k}"]`, cats=Object.keys(show).filter(c=>show[c]); let css='';
+  for(const c of cats) css+=`#cv .dt.k-${c}{opacity:1;pointer-events:auto}`;
+  if(show.cast) css+=`#cv#cv#cv .dtinv{opacity:0}`;
+  for(const k of autoT) css+=`#cv#cv ${q(k)}.dt.k-text{opacity:1}`;   // up close: the subplot beats at the centre show their text too
+  for(const k of det) css+=`#cv#cv ${q(k)}.dt{opacity:1;pointer-events:auto}#cv#cv#cv ${q(k)}.dtinv{opacity:0}`;
+  if(f){ for(const c of cats) css+=`#cv.focusing .dt.k-${c}{opacity:.3}`;
+    for(const k of (f.cast||[])) css+=`#cv#cv ${q(k)}.dt.k-cast{opacity:1;pointer-events:auto}#cv#cv#cv ${q(k)}.dtinv{opacity:0}`;
+    for(const k of new Set([...f.lit,...hov])){ css+=`#cv#cv.focusing ${q(k)}:not(.dt){opacity:1}`; for(const c of cats) css+=`#cv#cv.focusing ${q(k)}.dt.k-${c}{opacity:1}`; } }
+  cv.classList.toggle('focusing',!!f);
+  cv.classList.toggle('sbhov', hov.some(k=>k.startsWith('s-')));   // a subplot beat's text reaches in over the act labels: let them step back
+  cv.classList.toggle('actpeek', !!(peek&&peek.t==='act') || !!(sel&&sel.t==='act'));
+  if(visStyle.textContent!==css) visStyle.textContent=css; }
+function setHov(o){ clearTimeout(hovT); if(o===mapHov) return;
+  if(o){ mapHov=o; updateVis(); } else hovT=setTimeout(()=>{ mapHov=null; updateVis(); },160); }
+
+/* ================= peek: hover something, see it on the map ================= */
+let peek=null; const layers=new Map();
+const pkKey=p=> p? p.t+':'+(p.k??p.i??p.id??p.a) : null;
+function isOpen(p){ if(!p||!sel) return false;
+  return (p.t==='beat'&&sel.t==='beat'&&sel.k===p.k)||(p.t==='scene'&&sel.t==='scene'&&sel.id===p.id)||(p.t==='act'&&sel.t==='act'&&sel.i===p.i)||(p.t==='char'&&sel.t==='char'&&sel.id===p.id)||(p.t==='cast'&&sel.t==='cast')||(p.t==='sb'&&sel.t==='sb'&&sel.id===p.id)||(p.t==='sub'&&sel.t==='sub'&&sel.id===p.id); }
+function peekSvg(p){
+  if(!p) return ''; const L=lvl(), bw=bandW(); let o='', at=null, col='#6741d9', label='';
+  const ringAt=(b,c,r=L===0?15:18)=>{ const q=P(b.a); return `<circle class="peek-ring" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${r}" stroke="${c}"/>`; };
+  if(p.t==='beat'){ const b=BK[p.k]; col=ACTS[b.act].col;
+    o+=`<path class="peek-band" d="${arc(b.s,b.e)}" stroke="${col}" stroke-width="${bw+12}"/>`;
+    for(const s of [-1,1]) o+=`<path class="peek-edge" d="${arc(b.s,b.e,s*(bw/2+6))}" stroke="${col}"/>`;
+    if(subsVisible())
+    for(const {sp,x} of concurrent(b)) o+=`<path class="peek-band" d="${arc(Math.max(x.s,b.s),Math.min(x.e,b.e),-subOff(story.subs.indexOf(sp)))}" stroke="${sp.col}" stroke-width="${subW()+12}"/>`;
+    at=P(b.a); label=b.n; }
+  else if(p.t==='scene'){ const f=findScene(p.id); if(!f) return ''; const sc=sceneList(f), off= f.x? -subOff(story.subs.indexOf(f.sp)) : 0; col= f.x? f.sp.col : ACTS[f.b.act].col;
+    const a=sceneAngle(f.x? spanOf(f.x) : f.b,f.j,sc.length), q=P(a,off);
+    o+=`<circle class="peek-ring" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${L===2?12:8}" stroke="${col}"/>`; if(L<2) o+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4" fill="${col}"/>`;
+    at=q; label=f.s.title||'untitled scene'; }
+  else if(p.t==='sb'){ const f=findSb(p.id); if(!f) return ''; const off=-subOff(story.subs.indexOf(f.sp)), X=f.x; col=f.sp.col;
+    o+=`<path class="peek-sector" d="${sector(X.s,X.e,R*cam.k+off,R*cam.k)}" fill="${col}" stroke="none"/>`;
+    for(const mb of during(X)) o+=`<path class="peek-band" d="${arc(Math.max(mb.s,X.s),Math.min(mb.e,X.e))}" stroke="${ACTS[mb.act].col}" stroke-width="${bw+12}"/>`;
+    o+=`<path class="peek-band" d="${arc(X.s,X.e,off)}" stroke="${col}" stroke-width="${subW()+12}"/>`;
+    for(const s of [-1,1]) o+=`<path class="peek-edge" d="${arc(X.s,X.e,off+s*(subW()/2+6))}" stroke="${col}"/>`;
+    at=P(midOf(X),off); label=`${f.sp.name}: ${BK[X.k].n}`; }
+  else if(p.t==='sub'){ const sp=subOf(p.id); if(!sp) return ''; col=sp.col; const off=-subOff(story.subs.indexOf(sp)), c=S(0,0);
+    o+=`<circle class="peek-band" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${(R*cam.k+off).toFixed(1)}" stroke="${col}" stroke-width="14"/>`;
+    for(const x of sp.beats) o+=`<path class="peek-band" d="${arc(x.s,x.e,off)}" stroke="${col}" stroke-width="${subW()+12}"/>`; }
+  else if(p.t==='act'){ col=ACTS[p.i].col; const rR=R*cam.k; o+=`<path class="peek-sector" d="${sector(90*p.i,90*p.i+90,0,rR+(L?120:40))}" fill="${col}" stroke="${col}"/>`; at=P(45+90*p.i,-rR*.6); label=`${ACTS[p.i].n}: ${ACTS[p.i].name}`; }
+  else if(p.t==='char'){ const C=ch(p.id); if(!C) return ''; col=ARCH[C.arch].col;
+    for(const {b,m} of appearances(p.id)) o+=ringAt(b,ARCH[m].col);
+    if(subsVisible()) for(const {sp,x,m} of sbAppearances(p.id)){ const q=P(midOf(x),-subOff(story.subs.indexOf(sp))); o+=`<circle class="peek-ring" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${lvl()?14:10}" stroke="${ARCH[m].col}"/>`; } }
+  else if(p.t==='arch'){ col=ARCH[p.a].col; for(const b of BEATS) if(beatData(b.k).cast.some(x=>x.m===p.a)) o+=ringAt(b,col); }
+  else if(p.t==='cast'){ const c=S(0,0); o+=`<circle class="peek-ring" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="44" stroke="#6741d9"/>`; }
+  // off screen? point to it from the edge of the map
+  const x1=30,x2=VW()-30,y1=30,y2=H-30;
+  if(at && (at.x<x1||at.x>x2||at.y<y1||at.y>y2)){
+    const cx=(x1+x2)/2, cy=(y1+y2)/2, dx=at.x-cx, dy=at.y-cy, s=Math.min(dx?(dx>0?x2-cx:x1-cx)/dx:1e9, dy?(dy>0?y2-cy:y1-cy)/dy:1e9);
+    const ex=cx+dx*s, ey=cy+dy*s, an=Math.atan2(dy,dx), t=trunc(label,34), w=t.length*6.6+16;
+    const tx=Math.max(x1+w/2,Math.min(x2-w/2,ex-Math.cos(an)*(w/2+18))), ty=Math.max(y1+12,Math.min(y2-12,ey-Math.sin(an)*22));
+    o+=`<g class="peek-arrow"><path d="M-9,-8 L5,0 L-9,8 Z" fill="${col}" transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) rotate(${(an*180/Math.PI).toFixed(1)})"/><rect x="${(tx-w/2).toFixed(1)}" y="${(ty-11).toFixed(1)}" width="${w.toFixed(1)}" height="22" rx="11" fill="${col}"/><text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle">${esc(t)}</text></g>`; }
+  return o;
+}
+function renderPeek(){ if(peek&&isOpen(peek)) setPeek(null); for(const L of layers.values()) L.g.innerHTML=peekSvg(L.p); }
+function setPeek(p){ setPeek0(p); updateVis(); }
+function setPeek0(p){
+  if(isOpen(p)) p=null;
+  const k=pkKey(p); if(k===pkKey(peek)) return; peek=p;
+  for(const [key,L] of layers) if(key!==k&&!L.t){ L.g.style.opacity=0; L.t=setTimeout(()=>{ L.g.remove(); layers.delete(key); },260); }
+  if(!p) return;
+  let L=layers.get(k);
+  if(L){ clearTimeout(L.t); L.t=0; }
+  else { const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.style.opacity=0; document.getElementById('peekl').appendChild(g);
+    L={p,g,t:0}; layers.set(k,L); g.innerHTML=peekSvg(p); g.getBoundingClientRect(); }
+  L.g.style.opacity=1;
+}
+function peekClear(){ peek=null; for(const L of layers.values()){ clearTimeout(L.t); L.g.remove(); } layers.clear(); }
+// what does an element point at?
+function targetOf(el){
+  const n=el&&el.closest&&el.closest('[data-sb],[data-sub],[data-subs],[data-beat],[data-scene],[data-act],[data-char],[data-arch],[data-cast],[data-peek]'); if(!n) return null;
+  const d=n.dataset;
+  if(d.peek) return JSON.parse(d.peek);
+  if(d.sb) return {t:'sb',id:d.sb}; if(d.sub) return {t:'sub',id:d.sub}; if(d.subs) return {t:'subs'};
+  if(d.scene) return {t:'scene',id:d.scene}; if(d.beat) return {t:'beat',k:d.beat}; if(d.char) return {t:'char',id:d.char};
+  if(d.arch) return {t:'arch',a:d.arch}; if(d.act!=null) return {t:'act',i:+d.act}; if(d.cast) return {t:'cast'}; return null; }
+
+/* ================= sidebar ================= */
+const PNL=document.getElementById('panel');
+function theme(col){ PNL.style.setProperty('--tc',col); PNL.style.setProperty('--tc-soft',col+'14'); PNL.style.setProperty('--tc-mid',col+'66'); }
+const segHTML=(owner,v)=>`<div class="seg" data-owner="${owner}">${[['therefore','therefore'],['but','but'],['','and then']].map(([k,t])=>`<button data-v="${k}" class="${(v||'')===k?'on':''} ${k==='but'?'but':''} ${k?'':'weak'}">${t}</button>`).join('')}</div>`;
+const fNode=(attr,kind,title,sub='',arrow='→',style='')=>{ const m=/solid (#[0-9a-f]+)/i.exec(style); return `<a href="#" class="fnode" ${attr}><span class="fk">${m?`<i class="fdot" style="background:${m[1]}"></i>`:''}${kind}</span><span class="ft">${title}</span>${sub?`<span class="fsub">${sub}</span>`:''}<span class="jarr">${arrow}</span></a>`; };
+const fCur=(kind,title,sub='',id='')=>`<div class="fnode cur"><span class="fk">${kind}</span><span class="ft" ${id?`id="${id}"`:''}>${title}</span>${sub?`<span class="fsub">${sub}</span>`:''}</div>`;
+const fNone=t=>`<div class="fnode none">${t}</div>`;
+const fPlain=()=>`<div class="flink plain"><div class="fline"></div></div>`;
+const fSeg=(b,note='')=>{ const v=beatData(b.k).next; return `<div class="flink ${v?'':'weak'}" data-peek='${JSON.stringify({t:'beat',k:b.k})}'><div class="fline"></div><div class="fbody">${note?`<div class="fgate">${note}</div>`:''}${segHTML(b.k,v)}</div></div>`; };
+const fLine=(note='')=>`<div class="flink"><div class="fline"></div>${note?`<div class="fbody"><div class="fgate">${note}</div></div>`:''}</div>`;
+const flow=(...parts)=>sec('Where it sits',`<div class="flow">${parts.join('')}</div>`);
+const maskDot=(a,txt,sm,kind)=>`<span class="mask ${sm?'sm':''} ${kind&&kind!=='person'?'sq':''}" style="background:${ARCH[a].col}">${esc(txt)}</span>`;
+function head(crumbs,prev,next){
+  // crumbs: [[label, attr, colour]] — the last one is where you are
+  const cs=crumbs.map(([t,attr,col],j)=> j===crumbs.length-1? `<span class="cur">${col?`<i class="cdot" style="background:${col}"></i>`:''}${esc(t)}</span>` : `<a href="#" ${attr}>${col?`<i class="cdot" style="background:${col}"></i>`:''}${esc(t)}</a><span class="csep">›</span>`).join('');
+  const st=(o,ch)=>`<button ${o?o.attr:'disabled'} title="${o?esc(o.tip):''}">${ch}</button>`;
+  return `<div class="phead"><div class="crumbs">${cs}</div><div class="stepper">${st(prev,'‹')}${st(next,'›')}</div><button class="xbtn" data-close="1" title="Close (Esc)">×</button></div>`; }
+const storyCrumb=['Story','data-crumb="story"'];
+const actCrumb=i=>[`${ACTS[i].n}: ${ACTS[i].name}`,`data-act="${i}" title="${esc(story.acts[i].head||'')}"`,ACTS[i].col];
+const beatCrumbs=b=>[actCrumb(b.act)];
+
+function renderPanel(){
+  const on=!!sel; document.body.classList.toggle('panel',on);
+  if(!on){ PNL.innerHTML=''; return; }
+  if(sel.t==='act'){ theme(ACTS[sel.i].col); PNL.innerHTML=actHTML(sel.i); }
+  else if(sel.t==='beat'){ const b=BK[sel.k]; theme(ACTS[b.act].col); PNL.innerHTML=beatHTML(b); }
+  else if(sel.t==='scene'){ const f=findScene(sel.id); theme(f.x? f.sp.col : ACTS[f.b.act].col); PNL.innerHTML=sceneHTML(f); }
+  else if(sel.t==='subs'){ theme('#495057'); PNL.innerHTML=subsHTML(); }
+  else if(sel.t==='sub'){ const sp=subOf(sel.id); theme(sp.col); PNL.innerHTML=subHTML(sp); }
+  else if(sel.t==='sb'){ const f=findSb(sel.id); theme(f.sp.col); PNL.innerHTML=sbHTML(f); }
+  else if(sel.t==='cast'){ theme('#6741d9'); PNL.innerHTML=castHTML(); }
+  else if(sel.t==='char'){ const C=ch(sel.id); theme(ARCH[C.arch].col); PNL.innerHTML=charHTML(C); }
+  // keep the breadcrumb, arrows, close button and the kind pill in view while the panel scrolls
+  // order: crumbs (ending in this item's name), its editable text, then its pill and the level above
+  const ph=PNL.querySelector('.phead'), kr=PNL.querySelector('.kindrow'); if(ph){ const st=document.createElement('div'); st.className='stick'; ph.before(st); st.append(ph); PNL.querySelectorAll('.stk').forEach(n=>st.append(n)); if(kr){ st.append(kr); const cl=PNL.querySelector('.ctxline'); if(cl) kr.append(cl); } st.classList.toggle('stuck',PNL.scrollTop>2); }
+  PNL.querySelectorAll('textarea.grow').forEach(grow);
+  renderBar();
+}
+function grow(t){ t.style.height='auto'; t.style.height=t.scrollHeight+2+'px'; }
+
+/* ---------- one template for every panel ----------
+   1. pinned top: breadcrumb (ending in this item's name), its one editable field, its pill
+   2. "About …": reference text, folded away
+   3. Where it sits: before / this / after
+   4. What's inside: the level below, in a tinted card
+   5. Related: who's here, what else is happening
+   6. Notes
+   7. Delete, as a quiet link at the very bottom */
+function panelTop(crumbs,prev,next,pill,field=''){ return head(crumbs,prev,next)+field+`<div class="kindrow"><span class="kind">${pill}</span></div>`; }
+const storyField=(attrs,val,ph)=>`<textarea class="story grow stk" ${attrs} rows="1" placeholder="${ph}">${esc(val)}</textarea>`;
+const nameField=(id,val,ph)=>`<input class="namef stk" id="${id}" value="${esc(val)}" placeholder="${ph}">`;
+const warnField=t=>`<div class="warn stk ${WEAK.test(t)?'on':''}" id="pw">This opens like “and then”. Make it a consequence (therefore) or a complication (but).</div>`;
+const about=(title,inner)=>`<details class="more"><summary>${title}</summary><div class="morebody">${inner}</div></details>`;
+const sec=(title,body)=>`<section class="sec"><h4>${title}</h4>${body}</section>`;
+const notes=(attrs,val,ph)=>sec('Notes',`<textarea ${attrs} placeholder="${ph}">${esc(val)}</textarea>`);
+const danger=(attr,label)=>`<div class="dz"><a href="#" ${attr}>${label}</a></div>`;
+// what's inside: a tinted card with a count and (optionally) an add button
+function kidCard(title,n,add,body){
+  return `<div class="kidcard"><div class="sch"><span class="sct">${title}</span>${n?`<span class="scn">${n}</span>`:''}${add||''}</div>${body}</div>`; }
+// one row in any list of things you can open: a numbered dot, a title, a line under it
+const kidRow=(attr,dot,title,sub,extra='')=>`<li ${attr} title="Open"><span class="sdot" ${dot.col?`style="background:${dot.col}"`:''}>${dot.t}</span><span class="stitle ${title?'':'empty'}">${title||'untitled'}${sub?`<small>${sub}</small>`:''}</span>${extra}<span class="jarr">→</span></li>`;
+const kidList=rows=>`<ol class="scenes">${rows.join('')}</ol>`;
+const kidEmpty=t=>`<div class="scenes-empty">${t}</div>`;
+const beatDot=b=> `<span class="sdot" style="background:${ACTS[b.act].col}">${b.i+1}</span>`;
+const castDots=cast=>`<span style="display:inline-flex">${cast.slice(0,4).map(x=>{ const C=ch(x.c); return C? `<span class="mask sm" style="background:${ARCH[x.m].col};margin-left:-4px;border:1.5px solid #fff" title="${esc(C.name)} as ${ARCH[x.m].n}">${esc(initials(C.name))}</span>` : ''; }).join('')}</span>`;
+const beatAbout=(b,extra='')=>{ const mir=b.mir&&BK[b.mir];
+  return about('About this beat',`<p class="lead">${b.g}</p>${(b.l||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="ctx"><span class="ctxchip">${world(b.a)}</span><span class="ctxchip">${self(b.a)}</span>${mir?`<a href="#" class="ctxchip mir" data-beat="${mir.k}" title="The beat across the circle that echoes this one">Mirrors ${esc(mir.n)} ↔</a>`:''}</div>${extra}`); };
+const scenesCard=(list,owner)=>kidCard('Scenes in this beat',list.length,`<button class="scadd" data-addscene="${owner}">+ Add scene</button>`,
+  list.length? kidList(list.map((s,i)=>kidRow(`data-scene="${s.id}"`,{t:i+1},esc(s.title),''))) : kidEmpty('No scenes yet. What moments do we actually see in this beat?'));
+
+/* ---------- ACT ---------- */
+function actHTML(i){
+  const A=ACTS[i], st=j=>j>=0&&j<4? {attr:`data-act="${j}"`,tip:`${ACTS[j].n}: ${ACTS[j].name}`} : null;
+  let h=panelTop([storyCrumb,actCrumb(i)],st(i-1),st(i+1),`Act ${i+1} of 4`,storyField(`data-acthead="${i}"`,story.acts[i].head,'What is true for your hero in this act? A state, not an event.'));
+  const a0=90*i, a1=a0+90, chips=[...new Set([world(a0+1),world(a1-1)]),...new Set([self(a0+1),self(a1-1)])];
+  h+=about('About this act',`<p class="lead">${A.guide}</p><div class="ctx">${chips.map(t=>`<span class="ctxchip">${t}</span>`).join('')}</div>`);
+  const aNode=j=>fNode(`data-act="${j}"`,`${j<i?'Before':'After'} · ${ACTS[j].n}`,ACTS[j].name,story.acts[j].head?`<i>${esc(story.acts[j].head)}</i>`:'',j<i?'↑':'↓',`border-left:4px solid ${ACTS[j].col}`);
+  h+=flow(i>0? aNode(i-1) : fNone('The journey begins here.'), fPlain(),
+    fCur(`This act · ${i+1} of 4`,A.name,story.acts[i].head?`<i>${esc(story.acts[i].head)}</i>`:''), fPlain(),
+    i<3? aNode(i+1) : fNone('The circle closes here, ready to turn again.'));
+  const bs=beatsInAct(i), rows=[];
+  bs.forEach((b,j)=>{ const d=beatData(b.k);
+    rows.push(kidRow(`data-beat="${b.k}"`,{t:b.i+1},esc(b.n),esc(d.text||'not written yet'),d.cast.length?castDots(d.cast):''));
+    if(j<bs.length-1) rows.push(`<li class="sconn">${word(d.next)}</li>`); });
+  h+=kidCard('Beats in this act',bs.length,'',kidList(rows));
+  h+=notes(`data-actnote="${i}"`,story.acts[i].notes,'What has to be true by the end of this act?');
+  return h;
+}
+
+/* ---------- BEAT ---------- */
+function beatHTML(b){
+  const d=beatData(b.k), pb=BEATS[b.i-1], nb=BEATS[b.i+1];
+  const st=o=>o? {attr:`data-beat="${o.k}"`,tip:o.n} : null;
+  let h=panelTop([storyCrumb,...beatCrumbs(b),[b.n]],st(pb),st(nb),`Beat ${b.i+1} of 16`,storyField('id="pt"',d.text,'What happens here, in your story?')+warnField(d.text));
+  h+=beatAbout(b);
+  const bNode=(o,kind,arrow)=>fNode(`data-beat="${o.k}"`,`${kind} · Beat ${o.i+1}`,esc(o.n),beatData(o.k).text?`<i>${esc(beatData(o.k).text)}</i>`:'',arrow,`border-left:4px solid ${ACTS[o.act].col}`);
+  h+=flow(pb? bNode(pb,'Before','↑') : fNone('The journey opens here.'), pb? fSeg(pb) : fPlain(),
+    fCur(`This beat · ${b.i+1} of 16`,esc(b.n),`<i id="flowcur">${esc(d.text)}</i>`), nb? fSeg(b) : fPlain(),
+    nb? bNode(nb,'After','↓') : fNone('The circle closes here.'));
+  h+=scenesCard(d.scenes,b.k);
+  // related: who's here, and any subplot beats running alongside
+  h+=whoCard(d,b);
+  const co=concurrent(b);
+  if(co.length) h+=sec('Also happening now',co.map(({sp,x})=>{ const ec=echoOf(x);
+    return `<div class="alsorow" data-sb="${x.id}"><span class="subdot" style="background:${sp.col}">${BK[x.k].i+1}</span><span class="nm">${esc(BK[x.k].n)}${ec?` <span class="shift">${ec==='same'?'echo':'mirror'}</span>`:''}<small>${esc(sp.name)}${x.text?' · '+esc(x.text):''}</small></span><span class="jarr">→</span></div>`; }).join(''));
+  h+=notes('id="pn"',d.notes,'Why does this matter? What changes?');
+  return h;
+}
+// who's here, with the masks they wear: the same card for a main beat (d=its data) and a subplot beat (d=the beat itself)
+function whoCard(d,b){
+  let who='';
+  d.cast.forEach((x,j)=>{ const C=ch(x.c); if(!C) return; const shifted= x.m!==C.arch;
+    who+=`<div class="castrow" data-char="${C.id}">${maskDot(x.m,initials(C.name),false,C.kind)}<span class="nm" data-char="${C.id}">${esc(C.name)}<small>${C.kind&&C.kind!=='person'?KINDS[C.kind].n+(shifted?' · ':''):''}${shifted?`<span class="shift">wears a different mask</span> · usually ${ARCH[C.arch].n}`:''}</small></span><select data-mask="${j}" title="The archetype mask they wear in this beat">${Object.entries(ARCH).map(([k,A])=>`<option value="${k}" ${k===x.m?'selected':''}>${A.n}</option>`).join('')}</select><button class="rm" data-uncast="${j}" title="Remove from this beat">×</button></div>`; });
+  who+=`<div class="addrow">${castPicker('',true)}</div>`;
+  const hints=b.m.filter(m=>!d.cast.some(x=>x.m===m) && !(d.skip||[]).includes(m));   // masks this beat often calls for: a nudge, never a requirement
+  if(hints.length) who+=`<div class="hints"><span class="hl">Often here</span>${hints.map(m=>`<span class="hint" data-arch="${m}" title="${esc(ASK[m])} Optional: not every beat needs every mask.">${maskDot(m,ARCH[m].n[0],true)}${ARCH[m].n}${castPicker(m)}<button class="hx" data-skip="${m}" title="Not in this beat">×</button></span>`).join('')}</div>`;
+  return sec("Who's here",who); }
+
+function castPicker(mask,general=false){
+  return `<select data-castfor="${mask}" class="${general?'':'mini'}"><option value="">${general?'+ Add someone or something…':'who?'}</option>${story.chars.length?`<optgroup label="Cast">${story.chars.map(C=>`<option value="${C.id}">${esc(C.name)}</option>`).join('')}</optgroup>`:''}<optgroup label="New">${Object.entries(KINDS).map(([k,K])=>`<option value="__new:${k}">+ New ${K.n.toLowerCase()}…</option>`).join('')}</optgroup></select>`; }
+
+/* ---------- SCENE ---------- */
+function sceneHTML(f){
+  // a scene belongs to a main beat or to a subplot beat; the panel reads the same either way
+  const {b,s,j}=f, sub=!!f.x, sc=sceneList(f), d= sub? f.x : beatData(b.k);
+  const pool= sub? f.sp.beats.flatMap(x=>x.scenes.map(s=>({s}))) : allScenes(), gi=pool.findIndex(x=>x.s.id===s.id), ps=pool[gi-1], ns=pool[gi+1];
+  const st=o=>o? {attr:`data-scene="${o.s.id}"`,tip:o.s.title||'untitled scene'} : null;
+  const own= sub? `data-sb="${f.x.id}"` : `data-beat="${b.k}"`;
+  let h=panelTop([storyCrumb,...(sub? [subCrumb(f.sp)] : beatCrumbs(b)),[b.n,own+` title="${esc(d.text)}"`],[s.title||'untitled scene']],st(ps),st(ns),
+    `Scene ${j+1} of ${sc.length}`,storyField('id="pt"',s.title,'One line: what do we see?'));
+  const sj= sub? f.sp.beats.indexOf(f.x) : -1, nx= sub? f.sp.beats[sj+1] : BEATS[b.i+1];
+  const nextNode= !nx? fNone(sub? 'This subplot resolves here.' : 'The end of the journey.')
+    : sub? fNode(`data-sb="${nx.id}"`,`Next in ${esc(f.sp.name)} · ${BK[nx.k].i+1}`,esc(BK[nx.k].n),nx.text?`<i>${esc(nx.text)}</i>`:'','↓',`border-left:4px solid ${f.sp.col}`)
+    : fNode(`data-beat="${nx.k}"`,`Next beat · ${nx.i+1}`,esc(nx.n),beatData(nx.k).text?`<i>${esc(beatData(nx.k).text)}</i>`:'','↓',`border-left:4px solid ${ACTS[nx.act].col}`);
+  h+=flow(j>0? fNode(`data-scene="${sc[j-1].id}"`,`Before · Scene ${j}`,esc(sc[j-1].title||'untitled scene'),'','↑') : fNode(own,'Opens the beat',esc(b.n),d.text?`<i>${esc(d.text)}</i>`:'','↑'),
+    fLine(), fCur(`This scene · ${j+1} of ${sc.length}`,`<span id="flowcur">${esc(s.title||'untitled scene')}</span>`),
+    j<sc.length-1? fLine() : nx? fLine(`End of the beat, ${word(d.next)} into the next`) : fPlain(),
+    j<sc.length-1? fNode(`data-scene="${sc[j+1].id}"`,`After · Scene ${j+2}`,esc(sc[j+1].title||'untitled scene'),'','↓') : nextNode);
+  h+=notes('id="pn"',s.notes,'What do we see? Who wants what in this scene?');
+  h+=danger(`data-delscene="${s.id}"`,'Delete this scene');
+  return h;
+}
+
+/* ---------- CAST ---------- */
+function castHTML(){
+  let h=panelTop([storyCrumb,['Cast & archetypes']],null,null,`Cast · ${story.chars.length}`);
+  h+=about('About archetypes',`<p class="lead">Archetypes are <b>masks, not people</b>. Each member of the cast usually wears one, but can put on another for a beat: the ally who turns out to be a shapeshifter, the guardian who becomes a mentor.</p><p>A mask doesn't have to be a person: a storm can be a threshold guardian, a plague a shadow.</p>`);
+  const add=`<select class="scadd" data-addcharsel="1"><option value="">+ Add…</option>${Object.entries(KINDS).map(([k,K])=>`<option value="${k}">${K.n}</option>`).join('')}</select>`;
+  h+=kidCard('Your cast',story.chars.length,add, story.chars.length? `<div class="rows">${story.chars.map(C=>{ const ap=appearances(C.id), shifts=new Set(ap.map(x=>x.m)).size>1;
+    return `<div class="castrow open" data-char="${C.id}">${maskDot(C.arch,initials(C.name),false,C.kind)}<span class="nm">${esc(C.name)}<small>${C.kind&&C.kind!=='person'?KINDS[C.kind].n+' · ':''}${ARCH[C.arch].n} · in ${ap.length} beat${ap.length===1?'':'s'}${shifts?' · <span class="shift">shifts masks</span>':''}</small></span><span class="jarr">→</span></div>`; }).join('')}</div>` : kidEmpty('No one yet. Add your hero first.'));
+  let masks='';
+  for(const [k,A] of Object.entries(ARCH)){ const wearers=[...new Set(BEATS.flatMap(b=>beatData(b.k).cast.filter(x=>x.m===k).map(x=>x.c)))].map(ch).filter(Boolean);
+    const calls=BEATS.filter(b=>b.m.includes(k));
+    masks+=`<div class="archrow" data-arch="${k}">${maskDot(k,A.n[0])}<div class="ad"><b>${A.n}</b>${A.d}${calls.length?`<div class="often">Often found at: ${calls.map(b=>`<a href="#" data-beat="${b.k}">${esc(b.n)}</a>`).join(', ')}</div>`:''}<div class="who">${wearers.length? wearers.map(C=>`<a href="#" data-char="${C.id}">${esc(C.name)}</a>`).join('') : '<span class="none">Nothing wears this mask yet</span>'}</div></div></div>`; }
+  h+=sec('The eight masks',masks);
+  return h;
+}
+function charHTML(C){
+  const i=story.chars.indexOf(C), st=o=>o? {attr:`data-char="${o.id}"`,tip:o.name} : null, K=KINDS[C.kind||'person'];
+  let h=panelTop([storyCrumb,['Cast','data-cast="1"'],[C.name]],st(story.chars[i-1]),st(story.chars[i+1]),K.n,nameField('cn',C.name,'Name'));
+  h+=about(`About the ${ARCH[C.arch].n} mask`,`<p class="lead">${ARCH[C.arch].d}</p>`);
+  h+=sec('What and who',`<div class="pair"><label>What is it?<select data-charkind="1">${Object.entries(KINDS).map(([k,X])=>`<option value="${k}" ${k===(C.kind||'person')?'selected':''}>${X.n}</option>`).join('')}</select></label><label>Usual mask<select data-charArch="1">${Object.entries(ARCH).map(([k,A])=>`<option value="${k}" ${k===C.arch?'selected':''}>${A.n}</option>`).join('')}</select></label></div>`);
+  const ap=appearances(C.id); let last=null;
+  // their journey: every beat they're in, main plot and subplots, in story order (a mask change is marked along the main plot)
+  const sap=sbAppearances(C.id), rows=[...ap.map(a=>({at:a.b.s,a})), ...sap.map(s=>({at:s.x.s,s}))].sort((p,q)=>p.at-q.at);
+  h+=kidCard('Their journey',rows.length,'', rows.length? kidList(rows.map(({a,s})=>{
+      if(s){ const {sp,x,m}=s; return kidRow(`data-sb="${x.id}"`,{t:BK[x.k].i+1,col:sp.col},esc(BK[x.k].n),`${esc(sp.name)}${x.text?' · '+esc(x.text):''}`,maskDot(m,ARCH[m].n[0],true)); }
+      const {b,m}=a, shift= last&&last!==m; last=m;
+      return kidRow(`data-beat="${b.k}"`,{t:b.i+1,col:ACTS[b.act].col},esc(b.n),esc(beatData(b.k).text||''),`${shift?`<span class="shift">→ ${ARCH[m].n}</span>`:''}${maskDot(m,ARCH[m].n[0],true)}`); }))
+    : kidEmpty('Not in any beat yet. Open a beat and add them under “Who\'s here”.'));
+  h+=notes('id="cnotes"',C.notes,C.kind&&C.kind!=='person'?'What is it? What does it do to the hero?':'Who are they? What do they want?');
+  h+=danger(`data-delchar="${C.id}"`,`Delete this ${K.n.toLowerCase()}`);
+  return h;
+}
+
+/* ---------- SUBPLOTS ---------- */
+let pickerOpen=false;   // keep "Choose its beats" open while you tick several
+const subsCrumb=['Subplots','data-subs="1"'];
+const subCrumb=sp=>{ const L=ch(sp.lead); return [sp.name,`data-sub="${sp.id}" title="${L?esc(L.name)+'\x27s journey':''}"`,sp.col]; };
+const subsAbout=()=>about('About subplots',`<p class="lead">A subplot is a smaller journey of its own, on a ring inside the main one.</p><p>Pick only the beats it needs, then drag each to <b>when</b> it happens. A beat's role in its own arc and its moment in the main plot can differ: a friend's Defining Ordeal can land during the hero's Trials.</p>`);
+function subsHTML(){
+  let h=panelTop([storyCrumb,['Subplots']],null,null,`Subplots · ${story.subs.length}`);
+  h+=subsAbout();
+  h+=kidCard('Subplots in this story',story.subs.length,`<button class="scadd" data-addsub="1">+ New subplot</button>`,
+    story.subs.length? kidList(story.subs.map(sp=>{ const L=ch(sp.lead), n=sp.beats.length;
+      return kidRow(`data-sub="${sp.id}"`,{t:n,col:sp.col},esc(sp.name),`${L?esc(L.name)+' · ':''}${n} beat${n===1?'':'s'}`); }))
+    : kidEmpty('No subplots yet.'));
+  return h; }
+function subHTML(sp){
+  const i=story.subs.indexOf(sp), st=o=>o? {attr:`data-sub="${o.id}"`,tip:o.name} : null;
+  let h=panelTop([storyCrumb,subsCrumb,[sp.name]],st(story.subs[i-1]),st(story.subs[i+1]),'Subplot',nameField('sn',sp.name,'Name this subplot'));
+  h+=subsAbout();
+  const rows=[];
+  sp.beats.forEach((x,j)=>{ const ec=echoOf(x);
+    rows.push(kidRow(`data-sb="${x.id}"`,{t:BK[x.k].i+1},esc(BK[x.k].n),`${esc(x.text||'not written yet')}</small><small class="dur">during ${esc(duringText(x))}${ec?` · ${ec==='same'?'echo':'mirror'}`:''}`,(x.cast||[]).length?castDots(x.cast):''));
+    if(j<sp.beats.length-1) rows.push(`<li class="sconn">${word(x.next)}</li>`); });
+  let pick=''; ACTS.forEach((A,ai)=>{ pick+=`<div class="tplact">${A.n}: ${A.name}</div><div class="tplgrid">`;
+    beatsInAct(ai).forEach(b=>{ const on=sp.beats.some(x=>x.k===b.k);
+      pick+=`<label class="tpl ${on?'on':''}"><input type="checkbox" data-tplk="${b.k}" ${on?'checked':''}><span class="tn">${b.i+1} · ${esc(b.n)}</span></label>`; });  pick+=`</div>`; });
+  h+=kidCard('Its beats',sp.beats.length,'',(rows.length? kidList(rows) : kidEmpty('No beats yet. Choose some below.'))
+    +`<details class="picker" ${sp.beats.length&&!pickerOpen?'':'open'}><summary>Choose its beats</summary><div class="hint2">Four or five is usually plenty. A new beat starts alongside its main-plot twin; on the map, drag it to move it or drag its ends to stretch it.</div>${pick}</details>`);
+  h+=sec('Whose journey',`<select data-sublead="1"><option value="">No one in particular</option>${story.chars.map(C=>`<option value="${C.id}" ${C.id===sp.lead?'selected':''}>${esc(C.name)}</option>`).join('')}</select>`);
+  h+=notes('id="snotes"',sp.notes,'What does this subplot add to the main story?');
+  h+=danger(`data-delsub="${sp.id}"`,'Delete this subplot');
+  return h; }
+function sbHTML(f){
+  const {sp,x,j}=f, b=BK[x.k], dur=during(x), px=sp.beats[j-1], nx=sp.beats[j+1], ec=echoOf(x), n=sp.beats.length;
+  const st=o=>o? {attr:`data-sb="${o.id}"`,tip:BK[o.k].n} : null;
+  let h=panelTop([storyCrumb,subCrumb(sp),[b.n]],st(px),st(nx),`Beat ${j+1} of ${n}`,storyField('id="pt"',x.text,'What happens here, in this subplot?')+warnField(x.text));
+  h+=beatAbout(b,`<p class="tip">On the map, drag the band to move it in time, or drag either end to stretch it.</p>`);
+  const sNode=(o,kind,arrow)=>fNode(`data-sb="${o.id}"`,`${kind} · ${BK[o.k].i+1}`,esc(BK[o.k].n),o.text?`<i>${esc(o.text)}</i>`:'',arrow,`border-left:4px solid ${sp.col}`);
+  const sSeg=o=>`<div class="flink ${o.next?'':'weak'}" data-peek='${JSON.stringify({t:'sb',id:o.id})}'><div class="fline"></div><div class="fbody">${segHTML('sb:'+o.id,o.next)}</div></div>`;
+  h+=flow(px? sNode(px,'Before','↑') : fNone('This subplot opens here.'), px? sSeg(px) : fPlain(),
+    fCur(`This beat · ${j+1} of ${n}`,esc(b.n),`<i id="flowcur">${esc(x.text)}</i>`), nx? sSeg(x) : fPlain(),
+    nx? sNode(nx,'After','↓') : fNone('This subplot resolves here.'));
+  h+=scenesCard(x.scenes,'sb:'+x.id);
+  h+=whoCard(x,b);
+  const mm=dur.find(m=>BK[x.k].mir===m.k);
+  h+=sec('Happens during',`<div class="during">${dur.map(mb=>fNode(`data-beat="${mb.k}"`,`Main plot · Beat ${mb.i+1}`,esc(mb.n),beatData(mb.k).text?`<i>${esc(beatData(mb.k).text)}</i>`:'','→',`border-left:4px solid ${ACTS[mb.act].col}`)).join('')}</div>`
+    +(ec? `<div class="echo">${ec==='same'? `An echo: this runs alongside the main plot's own ${esc(b.n)}, so both journeys hit the same note at once.` : `A mirror: this runs alongside ${esc(mm.n)}, the main plot's mirror of ${esc(b.n)}.`}</div>` : ''));
+  h+=notes('id="pn"',x.notes,'How does this push on the main plot?');
+  h+=danger(`data-delsb="${x.id}"`,'Remove from this subplot');
+  return h; }
+
+/* ---------- top bar ---------- */
+function renderBar(){
+  const t=document.getElementById('title'); if(document.activeElement!==t) t.value=story.title;
+  document.getElementById('castdots').innerHTML=story.chars.slice(0,6).map(C=>`<i style="background:${ARCH[C.arch].col}"></i>`).join('');
+  document.getElementById('castbtn').classList.toggle('on',!!sel&&(sel.t==='cast'||sel.t==='char'));
+  document.getElementById('subbtn').classList.toggle('on',!!sel&&/^(subs?|sb)$/.test(sel.t));
+}
+function all(){ renderPanel(); render(); renderBar(); renderTL(); }
+function changed(){ save(); all(); }
+
+/* ================= what the mouse is pointing at: by where it is, not just what it's over =================
+   Each visible thread owns the space just outside it (out to the next thread): the main thread its beats,
+   a subplot thread its beat at that angle, or the subplot itself where it has no beat. Inside the innermost
+   thread is the act. Small things drawn on top (nodes, badges, scenes, handles, labels, the hub) still win. */
+function zoneAt(x,y){ const c=S(0,0), d=Math.hypot(x-c.x,y-c.y), rR=R*cam.k, out=rR+(lvl()?120:40); if(d>out) return null;
+  const a=angleAt(x,y), th=[{r:rR,w:bandW()}];
+  if(subsVisible()) story.subs.forEach((sp,j)=>{ const rr=rR-subOff(j); if(rr>=50) th.push({r:rr,w:subW(),sp}); });
+  th.sort((p,q)=>q.r-p.r);
+  for(const t of th) if(d>=t.r-t.w/2-4){
+    if(!t.sp){ const b=BEATS.find(b=>a>=b.s&&a<b.e)||BEATS[15]; return {t:'beat',k:b.k}; }
+    const x=t.sp.beats.find(x=>a>=x.s&&a<=x.e); return x? {t:'sb',id:x.id} : {t:'sub',id:t.sp.id}; }
+  return {t:'act',i:Math.min(3,Math.floor(a/90))}; }
+const zoneKey=t=> !t? null : t.t==='beat'? 'b-'+t.k : t.t==='sb'? 's-'+t.id : t.t==='sub'? 'u-'+t.id : t.t==='act'? 'a-'+t.i : null;
+// the target under the mouse: something on top if it's there, otherwise the zone
+function mapTarget(el,x,y){ const onTop= el&&el.closest&&el.closest('#front')? targetOf(el) : null; return onTop? {t:onTop, o:(el.closest('[data-o]')||{dataset:{}}).dataset.o||null} : (z=>({t:z, o:zoneKey(z)}))(zoneAt(x,y)); }
+
+/* ================= timeline: the whole story top to bottom, every thread in its own lane =================
+   The main plot is an outline (acts, beats, scenes). Each subplot is a thin lane on the right whose beats
+   line up in time with the main beats they run alongside. Hover lights it up on the map; click flies there and opens it. */
+const TL=document.getElementById('tl'), TLW=320, tlOpen=()=>document.body.classList.contains('tl');
+function setTL(on){ const z=zoom(); document.body.classList.toggle('tl',on); document.getElementById('tlbtn').classList.toggle('on',on); measure(); cam.k=z*kFit; render(); if(on) renderTL(); }
+function renderTL(){
+  if(!tlOpen()) return;
+  const subs=story.subs, n=subs.length, LW=12, LG=5, lanesW=n? n*(LW+LG)+6 : 0;
+  const isSel=(t,v)=> sel&&sel.t===t&&(t==='act'? sel.i===v : t==='beat'? sel.k===v : sel.id===v);
+  let h=`<div class="tl-head"><span class="tl-title">Timeline</span><span class="tl-lanes">${subs.map(sp=>`<span class="tl-lh ${isSel('sub',sp.id)?'on':''}" data-sub="${sp.id}" style="background:${sp.col}" title="${esc(sp.name)}">${esc((sp.lead&&ch(sp.lead)?initials(ch(sp.lead).name):sp.name).slice(0,2))}</span>`).join('')}</span><button class="tl-x" data-tlclose title="Hide the timeline">‹</button></div>`;
+  h+=`<div class="tl-body" style="--lanes:${lanesW}px">`;
+  ACTS.forEach((A,i)=>{
+    h+=`<div class="tl-act ${isSel('act',i)?'on':''}" data-act="${i}" style="--ac:${A.col}"><b>${esc(A.n)} · ${esc(A.name)}</b>${story.acts[i].head?`<i>${esc(story.acts[i].head)}</i>`:''}</div>`;
+    for(const b of BEATS.filter(b=>b.act===i)){ const d=beatData(b.k);
+      h+=`<div class="tl-beat ${isSel('beat',b.k)?'on':''}" data-beat="${b.k}" style="--ac:${A.col}"><div class="tl-bn"><span class="tl-num">${b.i+1}</span>${esc(b.n)}</div>${d.text?`<div class="tl-bt">${esc(d.text)}</div>`:''}`
+        + d.scenes.map(s=>`<div class="tl-sc ${isSel('scene',s.id)?'on':''}" data-scene="${s.id}">${esc(s.title||'untitled scene')}</div>`).join('') + `</div>`; }
+  });
+  h+=`<div class="tl-lanebox"></div><div class="tl-card" hidden></div></div>`;
+  TL.innerHTML=h;
+  // place each subplot beat against the main beats it runs alongside
+  const body=TL.querySelector('.tl-body'), box=TL.querySelector('.tl-lanebox');
+  const segs=BEATS.map(b=>{ const el=body.querySelector(`.tl-beat[data-beat="${b.k}"]`); return {b,t:el.offsetTop,h:el.offsetHeight}; });
+  const yAt=(a,start)=>{ for(const s of segs){ const b=s.b; if(start? a>=b.s&&a<b.e : a>b.s&&a<=b.e) return s.t+(a-b.s)/(b.e-b.s)*s.h; } return start? segs[0].t : segs[15].t+segs[15].h; };
+  let lb=''; const top=segs[0].t, bot=segs[15].t+segs[15].h;
+  subs.forEach((sp,j)=>{ const left=`calc(100% - ${lanesW-6-j*(LW+LG)}px)`;
+    lb+=`<div class="tl-track" style="left:${left};top:${top}px;height:${bot-top}px;border-color:${sp.col}"></div>`;
+    for(const x of sp.beats){ const y1=yAt(x.s,true), y2=yAt(x.e,false);
+      lb+=`<div class="tl-sb ${isSel('sb',x.id)||(sel&&sel.t==='scene'&&x.scenes.some(s=>s.id===sel.id))?'on':''}" data-sb="${x.id}" style="left:${left};top:${y1.toFixed(1)}px;height:${Math.max(8,y2-y1-2).toFixed(1)}px;background:${sp.col}">${y2-y1>16?`<span>${BK[x.k].i+1}</span>`:''}</div>`; } });
+  box.innerHTML=lb;
+  const on=TL.querySelector('.tl-body .on'); if(on&&tlScrollTo){ on.scrollIntoView({block:'nearest'}); }
+  tlScrollTo=false;
+}
+let tlScrollTo=false, tlCardT=0;
+// hovering a subplot beat in its lane: a small card beside it with its role, what happens, and its scenes
+function tlCard(id){ const card=TL.querySelector('.tl-card'); clearTimeout(tlCardT); if(!card) return;
+  if(!id){ tlCardT=setTimeout(()=>{ card.hidden=true; card.dataset.for=''; },180); return; }
+  if(card.dataset.for===id&&!card.hidden) return;
+  const f=findSb(id), bar=TL.querySelector(`.tl-sb[data-sb="${id}"]`); if(!f||!bar) return; const x=f.x, tb=BK[x.k];
+  card.dataset.for=id; card.style.setProperty('--sc',f.sp.col);
+  card.innerHTML=`<div class="tl-cn" data-sb="${id}">${esc(f.sp.name)}</div><div class="tl-bn" data-sb="${id}"><span class="tl-num" style="background:${f.sp.col}">${tb.i+1}</span>${esc(tb.n)}</div>`
+    + `<div class="tl-bt" data-sb="${id}">${esc(x.text||'What happens here?')}</div><div class="tl-dur" data-sb="${id}">During ${esc(duringText(x))}</div>`
+    + x.scenes.map(s=>`<div class="tl-sc" data-scene="${s.id}">${esc(s.title||'untitled scene')}</div>`).join('');
+  card.hidden=false; card.style.top=Math.max(4,bar.offsetTop-6)+'px'; }
+TL.addEventListener('mouseover',e=>{ const t=targetOf(e.target); setPeek(t);
+  const inCard=e.target.closest('.tl-card'), bar=e.target.closest('.tl-sb'); if(bar) tlCard(bar.dataset.sb); else if(inCard) tlCard(inCard.dataset.for); else tlCard(null); });
+TL.addEventListener('mouseleave',()=>{ setPeek(null); tlCard(null); });
+TL.addEventListener('click',e=>{ if(e.target.closest('[data-tlclose]')){ setTL(false); return; }
+  const t=targetOf(e.target); if(t) open(t); });   // click: fly there and open it
+document.getElementById('tlbtn').addEventListener('click',()=>setTL(!tlOpen()));
+
+/* ================= input: map ================= */
+let drag=null;
+const local=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+const hintGone=()=>document.getElementById('hint').classList.add('gone');   // once you've zoomed or panned, the hint has done its job
+const angleAt=(x,y)=>{ const c=S(0,0); let a=Math.atan2(x-c.x,-(y-c.y))*180/Math.PI; return a<0? a+360 : a; };
+cv.addEventListener('pointerdown',e=>{ const [x,y]=local(e), sbEl=e.target.closest&&e.target.closest('[data-sb]'); drag={x0:x,y0:y,cam:{...cam},moved:false,el:e.target,tgt:mapTarget(e.target,x,y).t};
+  const jEl=e.target.closest&&e.target.closest('[data-sbjoin]');
+  if(jEl){ const [a,b]=jEl.dataset.sbjoin.split('|'), fa=findSb(a); if(fa) Object.assign(drag,{sb:a,join:b,j0:fa.x.e,alast:angleAt(x,y),acc:0}); }
+  else   if(sbEl){ const f=findSb(sbEl.dataset.sb); if(f) Object.assign(drag,{sb:f.x.id,end:sbEl.dataset.sbend||null,s0:f.x.s,e0:f.x.e,alast:angleAt(x,y),acc:0}); }
+  try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+cv.addEventListener('pointermove',e=>{ const [x,y]=local(e);
+  if(!drag){ const m=mapTarget(e.target,x,y); setPeek(m.t); setHov(m.o); return; }
+  if(!drag.moved && Math.hypot(x-drag.x0,y-drag.y0)>4){ drag.moved=true; hintGone(); cv.classList.add(drag.sb?'dragsb':'panning'); setPeek(null); if(drag.sb) snap(); }
+  if(drag.moved && drag.sb){ // slide a subplot beat along its ring, or stretch one end; never past its neighbours
+    const f=findSb(drag.sb); if(!f) return; const a=angleAt(x,y); let d=a-drag.alast; if(d>180) d-=360; if(d<-180) d+=360; drag.alast=a; drag.acc+=d;
+    if(drag.join){ const Y=findSb(drag.join).x, cl=(v,a1,a2)=>Math.max(a1,Math.min(a2,v)); f.x.e=Y.s=cl(drag.j0+drag.acc,f.x.s+MINW,Y.e-MINW); render(); return; }
+    const [lo,hi]=subLimits(f.sp,f.x), X=f.x, cl=(v,a1,a2)=>Math.max(a1,Math.min(a2,v));
+    if(drag.end==='s') X.s=cl(drag.s0+drag.acc,lo,X.e-MINW);
+    else if(drag.end==='e') X.e=cl(drag.e0+drag.acc,X.s+MINW,hi);
+    else { const w=drag.e0-drag.s0; X.s=cl(drag.s0+drag.acc,lo,hi-w); X.e=X.s+w; }
+    render(); setPeek({t:'sb',id:X.id}); return; }
+  if(drag.moved){ cancelAnimationFrame(anim); wz=null; cam.x=drag.cam.x-(x-drag.x0)/cam.k; cam.y=drag.cam.y-(y-drag.y0)/cam.k; render(); } });
+cv.addEventListener('pointerup',e=>{ const d=drag; drag=null; cv.classList.remove('panning','dragsb'); if(!d) return;
+  if(d.moved){ if(d.sb){ save(); renderPanel(); render(); } return; }
+  if(d.join) return;   // a click on a joint handle does nothing
+  const t=d.tgt; if(!t){ if(sel) close(); return; }   // a click on empty map closes the panel
+  if(t.t==='arch') return;
+  open(t); });
+cv.addEventListener('mouseleave',()=>{ setHov(null); setPeek(null); });
+// wheel zoom: each notch moves a target, and the camera glides to it a frame at a time, keeping the point under the mouse still
+let wz=null;
+cv.addEventListener('wheel',e=>{ e.preventDefault(); hintGone(); cancelAnimationFrame(anim); const [mx,my]=local(e);
+  const dy=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?400:1);
+  const k0= wz&&Math.abs(Math.log(wz.k/cam.k))>.002? wz.k : cam.k, k=Math.min(16*kFit,Math.max(.6*kFit,k0*Math.exp(-Math.max(-160,Math.min(160,dy))*.0022)));
+  wz={k,mx,my,w:toW(mx,my)};   // restart the glide on every notch (a pan or a fly may have stopped it)
+  const step=()=>{ if(!wz) return; const lk=Math.log(cam.k), lt=Math.log(wz.k), d=lt-lk;
+      cam.k= Math.abs(d)<.002? wz.k : Math.exp(lk+d*.28);
+      cam.x=wz.w.x-(wz.mx-VW()/2)/cam.k; cam.y=wz.w.y-(wz.my-H/2)/cam.k; render();
+      if(cam.k===wz.k) wz=null; else anim=requestAnimationFrame(step); };
+  anim=requestAnimationFrame(step); },{passive:false});
+window.addEventListener('resize',()=>{ const z=zoom(); measure(); cam.k=z*kFit; render(); });
+
+/* ================= the Show menu ================= */
+const SHOWBTN=document.getElementById('showbtn'), SHOWMENU=document.getElementById('showmenu');
+SHOWBTN.addEventListener('click',e=>{ e.stopPropagation(); SHOWMENU.classList.toggle('on'); });
+SHOWMENU.addEventListener('change',e=>{ const c=e.target.dataset.show; if(!c) return; show[c]=e.target.checked; SHOWBTN.classList.toggle('on',Object.values(show).some(Boolean)); SHOWBTN.textContent=Object.values(show).some(Boolean)? `Show · ${Object.values(show).filter(Boolean).length}` : 'Show'; updateVis(); });
+document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.showwrap')) SHOWMENU.classList.remove('on'); });
+
+/* ================= input: sidebar ================= */
+PNL.addEventListener('mouseover',e=>setPeek(targetOf(e.target)));
+PNL.addEventListener('mouseleave',()=>setPeek(null));
+PNL.addEventListener('toggle',e=>{ if(e.target.classList.contains('picker')) pickerOpen=e.target.open; },true);
+PNL.addEventListener('scroll',()=>{ const st=PNL.querySelector('.stick'); if(st) st.classList.toggle('stuck',PNL.scrollTop>2); });
+PNL.addEventListener('click',e=>{
+  const sb=e.target.closest('.seg button'); if(sb){ const o=sb.closest('[data-owner]').dataset.owner; snap(); nextHolder(o).next=sb.dataset.v; changed(); return; }
+  if(e.target.closest('select')) return;
+  const a=e.target.closest('a'); if(a) e.preventDefault();
+  if(e.target.closest('[data-close]')){ close(); return; }
+  if(e.target.closest('[data-crumb="story"]')){ sel=null; renderPanel(); fit(); return; }
+  const un=e.target.closest('[data-uncast]'); if(un){ snap(); const {d,b:hb}=castHolder(), [x]=d.cast.splice(+un.dataset.uncast,1);
+    if(hb.m.includes(x.m) && !d.cast.some(y=>y.m===x.m)) (d.skip||(d.skip=[])).push(x.m);   // removed on purpose: don't suggest that mask here again
+    changed(); return; }
+  const as=e.target.closest('[data-addscene]'); if(as){ snap(); const s={id:nid(),title:'',notes:''}; nextHolder(as.dataset.addscene).scenes.push(s); save(); open({t:'scene',id:s.id}); setTimeout(()=>{ const i=document.getElementById('pt'); if(i) i.focus(); },40); return; }
+  const ds=e.target.closest('[data-delscene]'); if(ds){ const f=findScene(ds.dataset.delscene); snap(); sceneList(f).splice(f.j,1); save(); open(f.x? {t:'sb',id:f.x.id} : {t:'beat',k:f.b.k},false); toast('Scene deleted'); return; }
+  const ac=e.target.closest('[data-addchar]'); if(ac){ newChar(story.chars.length?'ally':'hero',null,ac.dataset.addchar); return; }
+  const sk=e.target.closest('[data-skip]'); if(sk){ snap(); const d=castHolder().d; (d.skip||(d.skip=[])).push(sk.dataset.skip); changed(); return; }
+  const asb=e.target.closest('[data-addsub]'); if(asb){ snap(); const n=story.subs.length, s={id:nid(),name:`Subplot ${n+1}`,lead:'',col:SUBCOL[n%SUBCOL.length],notes:'',beats:[]}; story.subs.push(s); save(); open({t:'sub',id:s.id},false); setTimeout(()=>{ const i=document.getElementById('sn'); if(i){ i.focus(); i.select(); } },40); return; }
+  const dsp=e.target.closest('[data-delsub]'); if(dsp){ snap(); story.subs=story.subs.filter(s=>s.id!==dsp.dataset.delsub); save(); open({t:'subs'},false); toast('Subplot deleted'); return; }
+  const dsb=e.target.closest('[data-delsb]'); if(dsb){ const f=findSb(dsb.dataset.delsb); snap(); f.sp.beats.splice(f.j,1); save(); open({t:'sub',id:f.sp.id},false); toast('Beat removed from subplot'); return; }
+  if(e.target.closest('label.tpl')) return;
+  const dc=e.target.closest('[data-delchar]'); if(dc){ const id=dc.dataset.delchar; snap(); story.chars=story.chars.filter(c=>c.id!==id); BEATS.forEach(b=>{ const d=beatData(b.k); d.cast=d.cast.filter(x=>x.c!==id); }); story.subs.forEach(sp=>sp.beats.forEach(x=>{ x.cast=(x.cast||[]).filter(y=>y.c!==id); })); story.subs.forEach(s=>{ if(s.lead===id) s.lead=''; }); save(); open({t:'cast'},false); toast('Character deleted'); return; }
+  const t=targetOf(e.target); if(!t||t.t==='arch') return;
+  if(e.target.closest('[data-peek]')&&!e.target.closest('a')) return;
+  if(e.target.closest('.castrow')&&!e.target.closest('.nm')&&sel.t!=='cast') return;
+  open(t);
+});
+// the open beat whose cast is being edited: a main beat or a subplot beat (d holds the cast, b its template beat)
+function castHolder(){ if(sel.t==='sb'){ const x=findSb(sel.id).x; return {d:x,b:BK[x.k]}; } return {d:beatData(sel.k),b:BK[sel.k]}; }
+function newChar(arch,thenCastIn,kind='person'){
+  const name=prompt(kind==='person'?'Character name':`Name this ${KINDS[kind].n.toLowerCase()}`); if(!name||!name.trim()) return null;
+  snap(); const C={id:nid(),name:name.trim(),arch:arch||'ally',kind,notes:''}; story.chars.push(C);
+  if(thenCastIn) thenCastIn.d.cast.push({c:C.id,m:thenCastIn.m||C.arch});
+  save(); if(thenCastIn) all(); else open({t:'char',id:C.id},false); return C; }
+PNL.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.castfor!==undefined){ const v=t.value, m=t.dataset.castfor; if(!v) return;
+    if(v.startsWith('__new')){ t.value=''; newChar(m||'ally',{d:castHolder().d,m},v.split(':')[1]); return; }
+    snap(); castHolder().d.cast.push({c:v,m:m||ch(v).arch}); changed(); return; }
+  if(t.dataset.mask!==undefined){ snap(); castHolder().d.cast[+t.dataset.mask].m=t.value; changed(); return; }
+  if(t.dataset.sublead!==undefined){ snap(); subOf(sel.id).lead=t.value; changed(); return; }
+  if(t.dataset.tplk!==undefined){ const sp=subOf(sel.id), k=t.dataset.tplk; snap();
+    if(t.checked){ const [s_,e_]=placeSb(sp,k); sp.beats.push({id:nid(),k,s:s_,e:e_,text:'',notes:'',next:'',scenes:[],cast:[]}); sortSub(sp); }
+    else { const x=sp.beats.find(x=>x.k===k); sp.beats=sp.beats.filter(y=>y!==x); if(x.text||x.notes||x.scenes.length) toast(`Removed ${BK[k].n} from ${sp.name}`); }
+    changed(); return; }
+  if(t.dataset.addcharsel!==undefined){ const k=t.value; t.value=''; if(k) newChar(story.chars.length?'ally':'hero',null,k); return; }
+  if(t.dataset.charkind!==undefined){ snap(); ch(sel.id).kind=t.value; changed(); return; }
+  if(t.dataset.chararch!==undefined){ snap(); ch(sel.id).arch=t.value; changed(); return; }
+});
+PNL.addEventListener('focusin',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName)) typingSnap=JSON.stringify(story); });
+PNL.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.classList.contains('grow')||e.target.id==='cn'||e.target.id==='sn')){ e.preventDefault(); e.target.blur(); } });
+PNL.addEventListener('input',e=>{
+  const t=e.target; if(typingSnap){ undoStack.push(typingSnap); typingSnap=null; }
+  if(t.classList.contains('grow')){ if(/\n/.test(t.value)) t.value=t.value.replace(/\s*\n\s*/g,' '); grow(t); }
+  if(t.dataset.acthead!==undefined){ story.acts[+t.dataset.acthead].head=t.value; save(); render(); return; }
+  if(t.dataset.actnote!==undefined){ story.acts[+t.dataset.actnote].notes=t.value; save(); return; }
+  if(t.id==='pt'){
+    if(sel.t==='beat'){ beatData(sel.k).text=t.value; document.getElementById('pw').classList.toggle('on',WEAK.test(t.value)); const fc=document.getElementById('flowcur'); if(fc) fc.textContent=t.value; }
+    else if(sel.t==='sb'){ findSb(sel.id).x.text=t.value; document.getElementById('pw').classList.toggle('on',WEAK.test(t.value)); const fc=document.getElementById('flowcur'); if(fc) fc.textContent=t.value; }
+    else { const f=findScene(sel.id); f.s.title=t.value; const fc=document.getElementById('flowcur'); if(fc) fc.textContent=t.value||'untitled scene'; }
+    save(); render(); return; }
+  if(t.id==='pn'){ if(sel.t==='beat') beatData(sel.k).notes=t.value; else if(sel.t==='sb') findSb(sel.id).x.notes=t.value; else findScene(sel.id).s.notes=t.value; save(); return; }
+  if(t.id==='cn'){ ch(sel.id).name=t.value; save(); render(); renderBar(); return; }
+  if(t.id==='sn'){ subOf(sel.id).name=t.value; save(); render(); return; }
+  if(t.id==='snotes'){ subOf(sel.id).notes=t.value; save(); return; }
+  if(t.id==='cnotes'){ ch(sel.id).notes=t.value; save(); return; }
+});
+
+/* ================= input: top bar & keys ================= */
+document.getElementById('title').addEventListener('input',e=>{ story.title=e.target.value; save(); });
+document.getElementById('castbtn').addEventListener('click',()=>open({t:'cast'}));
+document.getElementById('subbtn').addEventListener('click',()=>open({t:'subs'}));
+document.getElementById('fit').addEventListener('click',fit);
+document.getElementById('undo').addEventListener('click',undo);
+document.getElementById('toastUndo').addEventListener('click',()=>{ undo(); document.getElementById('toast').classList.remove('on'); });
+document.getElementById('new').addEventListener('click',()=>{ if(confirm('Start a blank journey? You can undo this.')){ snap(); story=blank(); sel=null; changed(); fit(); } });
+document.getElementById('sample').addEventListener('click',()=>{ if(confirm('Load the sample story? You can undo this.')){ snap(); story=sample(); sel=null; changed(); fit(); } });
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){ e.preventDefault(); undo(); return; }
+  if(e.key==='Escape'){ if(typing) document.activeElement.blur(); else if(sel) close(); else fit(); }
+});
+
+measure(); cam={x:0,y:0,k:kFit}; all();
+</script>
+</body>
+</html>
