@@ -1,5 +1,4 @@
 // TaleRound: a circular story outliner built on the 16-beat Hero's Journey
-import './style.css';
 import { measure, cam, kFit } from './camera';
 import { all } from './selection';
 // these attach their event listeners when loaded
