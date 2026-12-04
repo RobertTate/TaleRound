@@ -1,10 +1,16 @@
 // TaleRound: a circular story outliner built on the 16-beat Hero's Journey
 import { measure, cam, kFit } from './camera';
+import { toast } from './helpers';
+import { initLibrary } from './library';
 import { all } from './selection';
 // these attach their event listeners when loaded
 import './timeline';
 import './input-map';
 import './input-panel';
 import './input-bar';
+import './input-stories';
 
-measure(); Object.assign(cam,{x:0,y:0,k:kFit}); all();
+// open the last story you worked on (or bring over an older save, or start with the sample), then draw
+initLibrary()
+  .then(() => { measure(); Object.assign(cam, { x: 0, y: 0, k: kFit }); all(); })
+  .catch(e => { console.error(e); toast(`TaleRound couldn't open your stories: ${e.message}`, false); });

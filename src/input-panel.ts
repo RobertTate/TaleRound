@@ -1,4 +1,5 @@
 import { fit } from './camera';
+import { exportOne, goToStory, newStory, pickImport, removeStory } from './input-stories';
 import { WEAK, toast } from './helpers';
 import { beatData, ch, findSb, findScene, nextHolder, placeSb, sceneList, sortSub, subOf } from './model';
 import { PNL, grow, renderBar, renderPanel, setPickerOpen } from './panel';
@@ -19,6 +20,10 @@ PNL.addEventListener('click',(e:any)=>{
   if(e.target.closest('select')) return;
   const a=e.target.closest('a'); if(a) e.preventDefault();
   if(e.target.closest('[data-close]')){ close(); return; }
+  const exs=e.target.closest('[data-exportstory]'); if(exs){ exportOne(exs.dataset.exportstory); return; }
+  const dst=e.target.closest('[data-delstory]'); if(dst){ removeStory(dst.dataset.delstory); return; }
+  if(e.target.closest('[data-import]')){ pickImport(); return; }
+  const sto=e.target.closest('[data-story]'); if(sto){ goToStory(sto.dataset.story); return; }
   if(e.target.closest('[data-crumb="story"]')){ setSel(null); renderPanel(); fit(); return; }
   const un=e.target.closest('[data-uncast]'); if(un){ snap(); const {d,b:hb}=castHolder(), [x]=d.cast.splice(+un.dataset.uncast,1);
     if(hb.m.includes(x.m) && !d.cast.some(y=>y.m===x.m)) (d.skip||(d.skip=[])).push(x.m);   // removed on purpose: don't suggest that mask here again
@@ -45,6 +50,7 @@ export function newChar(arch,thenCastIn,kind='person'){
   if(thenCastIn) thenCastIn.d.cast.push({c:C.id,m:thenCastIn.m||C.arch});
   save(); if(thenCastIn) all(); else open({t:'char',id:C.id},false); return C; }
 PNL.addEventListener('change',(e:any)=>{
+  if(e.target.dataset.newstory!==undefined){ const v=e.target.value; e.target.value=''; if(v) newStory(v); return; }
   const t=e.target;
   if(t.dataset.castfor!==undefined){ const v=t.value, m=t.dataset.castfor; if(!v) return;
     if(v.startsWith('__new')){ t.value=''; newChar(m||'ally',{d:castHolder().d,m},v.split(':')[1]); return; }

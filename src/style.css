@@ -350,3 +350,13 @@ a.fnode:hover .jarr{color:var(--tc)}
 .who a{font-size:11.5px;color:var(--ink);text-decoration:none;background:#f3f2ee;border-radius:10px;padding:0 8px}
 .who a:hover{background:var(--tc-soft);color:var(--tc)}
 .shift{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--but)}
+
+/* ---------- your stories ---------- */
+.kidcard .scenes li.cur{border-color:var(--tc-mid)}
+.scenes li .rowbtn{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;opacity:0;transition:opacity .15s}
+.scenes li:hover .rowbtn{opacity:1}
+.scenes li .rowbtn:hover{border-color:var(--tc-mid);color:var(--tc)}
+.scenes li .rm{border:none;background:none;color:var(--faint);font-size:16px;padding:0 4px;line-height:1}
+.scenes li .rm:hover{color:var(--weak)}
+.iorow{display:flex;gap:8px;flex-wrap:wrap}
+.iobtn{font-size:12.5px;font-weight:600;padding:6px 12px;border-color:var(--tc-mid);color:var(--tc);background:#fff}

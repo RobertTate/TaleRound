@@ -1,7 +1,6 @@
 import { fit } from './camera';
-import { sample } from './sample';
-import { changed, close, open, sel, setSel } from './selection';
-import { blank, save, setStory, snap, story, undo } from './store';
+import { close, open, sel } from './selection';
+import { save, story, undo } from './store';
 import { show, updateVis } from './vis';
 
 /* ================= the Show menu ================= */
@@ -17,8 +16,6 @@ document.getElementById('subbtn').addEventListener('click',()=>open({t:'subs'}))
 document.getElementById('fit').addEventListener('click',fit);
 document.getElementById('undo').addEventListener('click',undo);
 document.getElementById('toastUndo').addEventListener('click',()=>{ undo(); document.getElementById('toast').classList.remove('on'); });
-document.getElementById('new').addEventListener('click',()=>{ if(confirm('Start a blank journey? You can undo this.')){ snap(); setStory(blank()); setSel(null); changed(); fit(); } });
-document.getElementById('sample').addEventListener('click',()=>{ if(confirm('Load the sample story? You can undo this.')){ snap(); setStory(sample()); setSel(null); changed(); fit(); } });
 document.addEventListener('keydown',(e:any)=>{
   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){ e.preventDefault(); undo(); return; }

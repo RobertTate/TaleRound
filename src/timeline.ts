@@ -13,7 +13,7 @@ import { ACTS, BEATS, BK } from './template';
 export const TL=document.getElementById('tl'), TLW=320, tlOpen=()=>document.body.classList.contains('tl');
 export function setTL(on){ const z=zoom(); document.body.classList.toggle('tl',on); document.getElementById('tlbtn').classList.toggle('on',on); measure(); cam.k=z*kFit; render(); if(on) renderTL(); }
 export function renderTL(){
-  if(!tlOpen()) return;
+  if(!tlOpen()||!story) return;
   const subs=story.subs, n=subs.length, LW=12, LG=5, lanesW=n? n*(LW+LG)+6 : 0;
   const isSel=(t,v)=> sel&&sel.t===t&&(t==='act'? sel.i===v : t==='beat'? sel.k===v : sel.id===v);
   let h=`<div class="tl-head"><span class="tl-title">Timeline</span><span class="tl-lanes">${subs.map(sp=>`<span class="tl-lh ${isSel('sub',sp.id)?'on':''}" data-sub="${sp.id}" style="background:${sp.col}" title="${esc(sp.name)}">${esc((sp.lead&&ch(sp.lead)?initials(ch(sp.lead).name):sp.name).slice(0,2))}</span>`).join('')}</span><button class="tl-x" data-tlclose title="Hide the timeline">‹</button></div>`;

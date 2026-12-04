@@ -1,4 +1,5 @@
 import { WEAK, esc, word } from './helpers';
+import { currentId, durability, stories } from './library';
 import { allScenes, appearances, beatData, ch, concurrent, during, duringText, echoOf, findSb, findScene, initials, sbAppearances, sceneList, subOf } from './model';
 import { sel } from './selection';
 import { story } from './store';
@@ -32,6 +33,7 @@ export function renderPanel(){
   else if(sel.t==='beat'){ const b=BK[sel.k]; theme(ACTS[b.act].col); PNL.innerHTML=beatHTML(b); }
   else if(sel.t==='scene'){ const f=findScene(sel.id); theme(f.x? f.sp.col : ACTS[f.b.act].col); PNL.innerHTML=sceneHTML(f); }
   else if(sel.t==='subs'){ theme('#495057'); PNL.innerHTML=subsHTML(); }
+  else if(sel.t==='stories'){ theme('#495057'); PNL.innerHTML=storiesHTML(); }
   else if(sel.t==='sub'){ const sp=subOf(sel.id); theme(sp.col); PNL.innerHTML=subHTML(sp); }
   else if(sel.t==='sb'){ const f=findSb(sel.id); theme(f.sp.col); PNL.innerHTML=sbHTML(f); }
   else if(sel.t==='cast'){ theme('#6741d9'); PNL.innerHTML=castHTML(); }
@@ -229,10 +231,25 @@ export function sbHTML(f){
   h+=danger(`data-delsb="${x.id}"`,'Remove from this subplot');
   return h; }
 
+/* ---------- STORIES: every story saved in this browser ---------- */
+const ago=t=>{ const s=(Date.now()-t)/1000; if(s<60) return 'just now'; const m=s/60; if(m<60) return `${Math.floor(m)} min ago`; const h=m/60; if(h<24) return `${Math.floor(h)} hour${h<2?'':'s'} ago`; const d=h/24; if(d<7) return `${Math.floor(d)} day${d<2?'':'s'} ago`; return new Date(t).toLocaleDateString(); };
+const whereStoriesLive=()=>about('Where your stories live',`<p class="lead">Your stories are saved in this browser, on this device. Nothing is sent anywhere.</p><p>To keep a backup, or to move a story to another browser or computer, export it as a <b>.taleround</b> file, then import it there.</p>`
+  +`<p class="tip">${durability==='persisted'? 'This browser has agreed to keep them, even when it runs low on space.' : durability==='memory'? '<b>This browser isn\'t letting TaleRound save</b> (a private window, perhaps), so your stories will be gone when you close the tab. Export the ones you want to keep.' : 'This browser may clear them if it ever runs very low on space, so export the ones that matter.'}</p>`);
+export function storiesHTML(){
+  let h=panelTop([['Your stories']],null,null,`Stories · ${stories.length}`);
+  h+=whereStoriesLive();
+  const add=`<select class="scadd" data-newstory="1"><option value="">+ New…</option><option value="blank">Blank story</option><option value="sample">Sample story</option></select>`;
+  h+=kidCard('Your stories',stories.length,add, kidList(stories.map(m=>{ const cur=m.id===currentId;
+    return kidRow(`data-story="${m.id}" class="${cur?'cur':''}"`,{t:esc(initials(m.title||'?'))},esc(m.title||'Untitled'),`${cur?'Open now · ':''}edited ${ago(m.updated)}`,
+      `<button class="rowbtn" data-exportstory="${m.id}" title="Export as a .taleround file">Export</button><button class="rm" data-delstory="${m.id}" title="Delete this story">×</button>`); })));
+  h+=sec('Move stories in and out',`<div class="iorow"><button class="iobtn" data-import="1">Import a story…</button><button class="iobtn" data-exportstory="${currentId}">Export the open story</button></div><p class="tip">You can also drop a .taleround file anywhere on the page.</p>`);
+  return h; }
+
 /* ---------- top bar ---------- */
 export function renderBar(){
   const t=document.getElementById('title') as HTMLInputElement; if(document.activeElement!==t) t.value=story.title;
   document.getElementById('castdots').innerHTML=story.chars.slice(0,6).map(C=>`<i style="background:${ARCH[C.arch].col}"></i>`).join('');
   document.getElementById('castbtn').classList.toggle('on',!!sel&&(sel.t==='cast'||sel.t==='char'));
   document.getElementById('subbtn').classList.toggle('on',!!sel&&/^(subs?|sb)$/.test(sel.t));
+  document.getElementById('storiesbtn').classList.toggle('on',!!sel&&sel.t==='stories');
 }

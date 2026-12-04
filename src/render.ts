@@ -13,6 +13,7 @@ export const subsVisible=()=> lvl()>0 || !!sel&&(/^(subs?|sb)$/.test(sel.t) || (
 // band thickness grows with the zoom, as far as the gap between rings allows
 export const bandW=()=>Math.max(12,Math.min(22,R*cam.k*.05)), subW=()=>Math.max(7,Math.min(16,R*cam.k*.09*.55));
 export function render(){
+  if(!story) return;   // nothing to draw until the library has opened a story
   if(!W) measure();
   const L=lvl(), k=cam.k, c=S(0,0), rR=R*k, out=rR+(L?120:40);   // act backgrounds: a circle just past the ring (zoomed in, just past the labels)
   let back='', mid='', top='', labels='', hub='';   // back + mid sit under the hover highlights; labels, top and hub sit above them

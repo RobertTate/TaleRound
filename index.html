@@ -18,13 +18,13 @@
   <button id="fit">Whole story</button>
   <span class="sep"></span>
   <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
-  <button id="new">New</button>
-  <button id="sample">Sample</button>
+  <button id="storiesbtn" title="Your stories: open, start, import and export">Stories</button>
 </div>
 <svg id="cv"><g id="world"></g><g id="peekl" pointer-events="none"></g><g id="front"></g></svg>
 <aside id="tl"></aside>
 <aside id="panel"></aside>
 <div id="hint">Scroll to zoom · drag to pan · click an act, beat or scene to open it</div>
+<input type="file" id="importfile" accept=".taleround,.json,application/json" hidden>
 <div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
