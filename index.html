@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TaleRound · Hero's Journey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div id="bar">
+  <button id="tlbtn" title="Show the whole story as a timeline">☰ Timeline</button>
+  <span class="ver" title="v0.2">TaleRound</span>
+  <input id="title" spellcheck="false">
+  <span class="sp"></span>
+  <button id="castbtn" title="Your cast and the archetype masks they wear"><span class="dots" id="castdots"></span>Cast &amp; archetypes</button>
+  <button id="subbtn" title="Subplots: smaller journeys that run alongside the main one">Subplots</button>
+  <span class="showwrap"><button id="showbtn" title="Choose what the map always shows">Show</button><div id="showmenu"><div class="sh">Always show on the map</div><label><input type="checkbox" data-show="name">Names when zoomed out</label><label><input type="checkbox" data-show="text">What happens in each beat</label><label><input type="checkbox" data-show="cast">Who's in each beat</label><label><input type="checkbox" data-show="links">Therefore / but links</label><label><input type="checkbox" data-show="sub">Subplot details</label><label><input type="checkbox" data-show="scn">Scene titles</label></div></span>
+  <button id="fit">Whole story</button>
+  <span class="sep"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="new">New</button>
+  <button id="sample">Sample</button>
+</div>
+<svg id="cv"><g id="world"></g><g id="peekl" pointer-events="none"></g><g id="front"></g></svg>
+<aside id="tl"></aside>
+<aside id="panel"></aside>
+<div id="hint">Scroll to zoom · drag to pan · click an act, beat or scene to open it</div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
