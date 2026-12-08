@@ -235,14 +235,16 @@ export function sbHTML(f){
 const ago=t=>{ const s=(Date.now()-t)/1000; if(s<60) return 'just now'; const m=s/60; if(m<60) return `${Math.floor(m)} min ago`; const h=m/60; if(h<24) return `${Math.floor(h)} hour${h<2?'':'s'} ago`; const d=h/24; if(d<7) return `${Math.floor(d)} day${d<2?'':'s'} ago`; return new Date(t).toLocaleDateString(); };
 const whereStoriesLive=()=>about('Where your stories live',`<p class="lead">Your stories are saved in this browser, on this device. Nothing is sent anywhere.</p><p>To keep a backup, or to move a story to another browser or computer, export it as a <b>.taleround</b> file, then import it there.</p>`
   +`<p class="tip">${durability==='persisted'? 'This browser has agreed to keep them, even when it runs low on space.' : durability==='memory'? '<b>This browser isn\'t letting TaleRound save</b> (a private window, perhaps), so your stories will be gone when you close the tab. Export the ones you want to keep.' : 'This browser may clear them if it ever runs very low on space, so export the ones that matter.'}</p>`);
+// export a story: as a .taleround file, or for LegendKeeper
+const exportMenu=(id,cls,label)=>`<select class="${cls}" data-exportas="${id}" title="Export this story"><option value="">${label}</option><option value="taleround">TaleRound file (.taleround)</option><option value="lk">LegendKeeper (.lk)</option></select>`;
 export function storiesHTML(){
   let h=panelTop([['Your stories']],null,null,`Stories · ${stories.length}`);
   h+=whereStoriesLive();
   const add=`<select class="scadd" data-newstory="1"><option value="">+ New…</option><option value="blank">Blank story</option><option value="sample">Sample story</option></select>`;
   h+=kidCard('Your stories',stories.length,add, kidList(stories.map(m=>{ const cur=m.id===currentId;
     return kidRow(`data-story="${m.id}" class="${cur?'cur':''}"`,{t:esc(initials(m.title||'?'))},esc(m.title||'Untitled'),`${cur?'Open now · ':''}edited ${ago(m.updated)}`,
-      `<button class="rowbtn" data-exportstory="${m.id}" title="Export as a .taleround file">Export</button><button class="rm" data-delstory="${m.id}" title="Delete this story">×</button>`); })));
-  h+=sec('Move stories in and out',`<div class="iorow"><button class="iobtn" data-import="1">Import a story…</button><button class="iobtn" data-exportstory="${currentId}">Export the open story</button></div><p class="tip">You can also drop a .taleround file anywhere on the page.</p>`);
+      `${exportMenu(m.id,'rowbtn','Export…')}<button class="rm" data-delstory="${m.id}" title="Delete this story">×</button>`); })));
+  h+=sec('Move stories in and out',`<div class="iorow"><button class="iobtn" data-import="1">Import a story…</button>${exportMenu(currentId,'iobtn','Export the open story…')}</div><p class="tip">You can also drop a .taleround file anywhere on the page. A LegendKeeper (.lk) file imports into LegendKeeper as a page for the story, with its acts, beats, scenes, subplots and cast nested under it.</p>`);
   return h; }
 
 /* ---------- top bar ---------- */

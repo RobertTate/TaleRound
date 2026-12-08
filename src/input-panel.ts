@@ -20,7 +20,6 @@ PNL.addEventListener('click',(e:any)=>{
   if(e.target.closest('select')) return;
   const a=e.target.closest('a'); if(a) e.preventDefault();
   if(e.target.closest('[data-close]')){ close(); return; }
-  const exs=e.target.closest('[data-exportstory]'); if(exs){ exportOne(exs.dataset.exportstory); return; }
   const dst=e.target.closest('[data-delstory]'); if(dst){ removeStory(dst.dataset.delstory); return; }
   if(e.target.closest('[data-import]')){ pickImport(); return; }
   const sto=e.target.closest('[data-story]'); if(sto){ goToStory(sto.dataset.story); return; }
@@ -51,6 +50,7 @@ export function newChar(arch,thenCastIn,kind='person'){
   save(); if(thenCastIn) all(); else open({t:'char',id:C.id},false); return C; }
 PNL.addEventListener('change',(e:any)=>{
   if(e.target.dataset.newstory!==undefined){ const v=e.target.value; e.target.value=''; if(v) newStory(v); return; }
+  if(e.target.dataset.exportas!==undefined){ const v=e.target.value; e.target.value=''; if(v) exportOne(e.target.dataset.exportas,v); return; }
   const t=e.target;
   if(t.dataset.castfor!==undefined){ const v=t.value, m=t.dataset.castfor; if(!v) return;
     if(v.startsWith('__new')){ t.value=''; newChar(m||'ally',{d:castHolder().d,m},v.split(':')[1]); return; }

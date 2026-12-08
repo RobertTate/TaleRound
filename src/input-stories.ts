@@ -1,6 +1,6 @@
 import { fit } from './camera';
 import { toast } from './helpers';
-import { createStory, currentId, deleteStory, exportStory, importFile, openStory, stories } from './library';
+import { createStory, currentId, deleteStory, exportStory, importFile, openStory, stories, type ExportAs } from './library';
 import { sample } from './sample';
 import { all, open, sel, setSel } from './selection';
 import { blank } from './store';
@@ -24,7 +24,7 @@ export function removeStory(id: string) {
   const wasOpen = id === currentId;
   deleteStory(id).then(() => { if (sel && sel.t === 'stories') all(); if (wasOpen) fit(); toast('Story deleted', false); }, fail);
 }
-export function exportOne(id: string) { exportStory(id).catch(fail); }
+export function exportOne(id: string, as: ExportAs = 'taleround') { exportStory(id, as).catch(fail); }
 export function pickImport() { (document.getElementById('importfile') as HTMLInputElement).click(); }
 
 function importIt(file: File) {

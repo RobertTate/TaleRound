@@ -356,6 +356,9 @@ a.fnode:hover .jarr{color:var(--tc)}
 .scenes li .rowbtn{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;opacity:0;transition:opacity .15s}
 .scenes li:hover .rowbtn{opacity:1}
 .scenes li .rowbtn:hover{border-color:var(--tc-mid);color:var(--tc)}
+/* a menu sizes itself to its longest option; keep the story's Export menu as small as a button */
+.scenes li select.rowbtn{width:70px;flex:none;cursor:pointer}
+select.iobtn{cursor:pointer}
 .scenes li .rm{border:none;background:none;color:var(--faint);font-size:16px;padding:0 4px;line-height:1}
 .scenes li .rm:hover{color:var(--weak)}
 .iorow{display:flex;gap:8px;flex-wrap:wrap}

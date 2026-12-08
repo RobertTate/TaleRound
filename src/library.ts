@@ -1,3 +1,4 @@
+import { exportLegendKeeper, LK_EXT } from './export-lk';
 import { toast } from './helpers';
 import { FILE_EXT, fromFile, migrate, toFile } from './migrate';
 import { renderPanel } from './panel';
@@ -83,13 +84,18 @@ export async function deleteStory(id: string) {
   else await createStory(blank());
 }
 
-export async function exportStory(id: string) {
+// as a .taleround file (to bring back into TaleRound), or a LegendKeeper project file
+export type ExportAs = 'taleround' | 'lk';
+export async function exportStory(id: string, as: ExportAs = 'taleround') {
   await flush();
   const s = id === currentId ? story : await store.load(id);
   if (!s) return;
   const name = (s.title || 'story').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'story';
-  const url = URL.createObjectURL(new Blob([toFile(s)], { type: 'application/json' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name + FILE_EXT });
+  const blob = as === 'lk'
+    ? new Blob([exportLegendKeeper(s) as BlobPart], { type: 'application/gzip' })
+    : new Blob([toFile(s)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: name + (as === 'lk' ? LK_EXT : FILE_EXT) });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
