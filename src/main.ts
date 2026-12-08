@@ -10,6 +10,10 @@ import './input-panel';
 import './input-bar';
 import './input-stories';
 
+// the version from package.json (vite.config.ts fills it in), on the TaleRound badge in the top bar
+declare const __APP_VERSION__: string;
+document.querySelector<HTMLElement>('#bar .ver')!.title = `v${__APP_VERSION__}`;
+
 // open the last story you worked on (or bring over an older save, or start with the sample), then draw
 initLibrary()
   .then(() => { measure(); Object.assign(cam, { x: 0, y: 0, k: kFit }); all(); })
