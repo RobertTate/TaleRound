@@ -1,0 +1,43 @@
+# TaleRound: notes for Claude
+
+The README covers what the app is, how to run it, and what each file in `src/` does. Read it first.
+This file holds what the README doesn't: how to work in this repo.
+
+## Running things
+
+- Node 26 comes from fnm. In the Bash tool, put it on the path first:
+  `export PATH="/c/Users/bobby/.fnm/node-versions/v26.14.0/installation:$PATH"`
+- There is no Python on this machine. Write scratch scripts in Node (`.cjs`), and keep them in the scratchpad, not the repo.
+- Before calling a change done, run `npm run typecheck`, `npm test` and `npm run build`.
+- The dev server is the `taleround` entry in `.claude/launch.json` (Vite, port 5173). Start it with the preview tools, not Bash.
+  To check a change in the real app, use the browser pane.
+
+## How the code is written
+
+- Plain TypeScript and DOM, no framework. `strict` is off, so much of the code is untyped. Match the style of the file you're in.
+  The older modules are dense, with many one-line functions. Newer ones (`storage.ts`, `migrate.ts`, the exporters) are more spread out.
+- Each module opens with a `/* ===== what this is ===== */` comment that says what it's for. Keep it accurate when the module changes.
+- `reference/` holds the single-file prototypes. They are the behaviour reference: never edit them.
+- To change the shape of a saved story, bump `SCHEMA` in `migrate.ts` and add a step. Old saves and `.taleround` files must still open.
+- Modules that import `store.ts` pull in the whole app (DOM included). To test code that needs `nid`/`blank`/`sample`,
+  mock `./store` the way `export-lk.test.ts` does, then import dynamically.
+
+## Exports
+
+- `story-pages.ts` builds one tree of pages for a story (titles, text, nesting). The exporters turn it into files.
+- `export-lk.ts` writes a LegendKeeper `.lk` file (gzipped JSON). This is the one on the Export menus.
+  The format isn't documented. What we know came from LegendKeeper's own exports and test imports:
+  - LegendKeeper sorts sibling pages by `pos` (plain string order). It accepts files with no `hash` and gives pages fresh IDs on import.
+  - Links are `mention` nodes that point at page IDs, so page names can contain "&".
+  - Its IDs are 8 lowercase letters and digits, starting with a letter. Ours follow the same format.
+  - On import it adds an empty "Main" tab to the top page. Large imports can take a while to appear.
+  - `createdBy` is left out on purpose. If imports ever start failing, adding it back is the first thing to try.
+- `export-md.ts` writes wiki-link Markdown (for Obsidian). It isn't on a menu.
+- Notion was tried and dropped: its importer always splits a page from its sub-pages. Don't suggest it again
+  unless the user brings it up.
+- `test-exports/` is gitignored scratch space for files to hand-import into other tools.
+
+## Git
+
+- The remote is `origin` (github.com/RobertTate/TaleRound), and `main` tracks it.
+- Commit or push only when asked. Commit messages: a short summary line, then plain-language detail about what changed and why.
