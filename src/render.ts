@@ -1,5 +1,6 @@
 import { H, P, R, S, VW, W, angleAt, arc, cam, frontG, lvl, measure, onScreen, rad, sceneAngle, sector, subOff, worldG, zoom } from './camera';
 import { esc, trunc, wrapLines } from './helpers';
+import { anchorAt, boxAt, overlaps, pickSide, vertAt } from './labels';
 import { beatData, ch, duringText, echoOf, findScene, initials, midOf, spanOf, touches } from './model';
 import { patch } from './patch';
 import { renderPeek } from './peek';
@@ -40,7 +41,7 @@ export function render(){
   mid+=`<circle class="ring" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${rR.toFixed(1)}"/>`;
   const bw=bandW();
   // label boxes already placed this frame, so later labels can step around them
-  const boxes=[], boxAt=(x,anchor,w,y1,y2)=>{ const x1= anchor==='start'? x : anchor==='end'? x-w : x-w/2; return {x1,x2:x1+w,y1,y2}; }, hits=b=>boxes.some(o=>b.x1<o.x2&&b.x2>o.x1&&b.y1<o.y2&&b.y2>o.y1);
+  const boxes=[];
   // BEATS: fixed bands around the ring, four to an act
   for(const b of BEATS){
     const d=beatData(b.k), isSel=sb===b, g=.7, ob='b-'+b.k;
@@ -52,11 +53,11 @@ export function render(){
     if(onScreen(p)){
       top+=`<g class="node ${isSel?'sel':''}" data-beat="${b.k}" data-o="${ob}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><circle class="nb" r="${nr}" fill="${col}"/><text text-anchor="middle" y="3.5">${b.i+1}</text></g>`;
       // label outside the ring: the name always sits next to the node; what happens in your story is a detail, further out
-      const lp=P(b.a,nr+12), dx=Math.sin(rad(b.a)), dy=-Math.cos(rad(b.a)), up=dy<-.3;
-      const anchor= dx>.1?'start': dx<-.1?'end':'middle';
+      const lp=P(b.a,nr+12), v=vertAt(b.a), up=v==='up';
+      const anchor=anchorAt(b.a);
       const name=wrapLines(b.n,L===0?16:30,2), sub= L>0? wrapLines(d.text||'What happens here, in your story?',L===2?34:28,L===2?4:3) : [];
       // outward from the node: the name, then the cast row (if any), then what happens; so the row never floats off when the text is hidden
-      const nc= L>0? d.cast.length : 0, lh=15, nH=lh*(name.length-1), nTop= up? lp.y-2-nH : dy>.3? lp.y+12 : lp.y+4-nH/2;
+      const nc= L>0? d.cast.length : 0, lh=15, nH=lh*(name.length-1), nTop= up? lp.y-2-nH : v==='down'? lp.y+12 : lp.y+4-nH/2;
       const rowY= nc? (up? nTop-24 : nTop+nH+16) : null, tTop= up? (nc? rowY-15 : nTop-lh)-(sub.length-1)*lh : (nc? rowY+23 : nTop+name.length*lh);
       name.forEach((t,j)=>{ labels+=`<text class="bl${L===0?' dt k-name':''}" data-beat="${b.k}" data-o="${ob}" x="${lp.x.toFixed(1)}" y="${(nTop+j*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`; });
       sub.forEach((t,j)=>{ labels+=`<text class="bsub dt k-text${d.text?'':' empty'}" data-o="${ob}" x="${lp.x.toFixed(1)}" y="${(tTop+j*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`; });
@@ -71,14 +72,14 @@ export function render(){
         const isS=sel&&sel.t==='scene'&&sel.id===s.id;
         top+=`<g class="scene ${isS?'sel':''}" data-scene="${s.id}" data-o="c-${s.id}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${esc(s.title||'untitled scene')}</title><circle r="12" fill="transparent"/><circle class="sd" r="6" stroke="${ACTS[b.act].col}"/></g>`;
         const lp=P(a,-20), lines=wrapLines(s.title||'untitled scene',22,3);
-        const ddx=Math.sin(rad(a)), anchor= ddx>.3?'end': ddx<-.3?'start':'middle';
-        const idy=Math.cos(rad(a)), sh=14*(lines.length-1), sy= idy<-.3? lp.y-sh-2 : idy>.3? lp.y+10 : lp.y+4-sh/2;   // grow away from the ring
+        const anchor=anchorAt(a,-1,.3), v=vertAt(a,-1);
+        const sh=14*(lines.length-1), sy= v==='up'? lp.y-sh-2 : v==='down'? lp.y+10 : lp.y+4-sh/2;   // grow away from the ring
         boxes.push(boxAt(lp.x,anchor,Math.max(...lines.map(t=>t.length*6.5)),sy-11,sy+sh+4));
         lines.forEach((t,m)=>labels+=`<text class="sl dt k-scn" data-o="c-${s.id} ${ob}" x="${lp.x.toFixed(1)}" y="${(sy+m*14).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`); }); }
   }
   // SUBPLOTS: inner rings, drawn like the main thread. Each beat is a band (its stretch of time), labelled with the role it plays in its own journey
   // up close, subplot scene titles sit inside their rings: register them first so subplot labels step around them too
-  if(L===2&&subsVisible()) story.subs.forEach((sp,j)=>{ const off=-subOff(j); for(const x of sp.beats){ const sc=x.scenes; sc.forEach((s,i)=>{ const a=sceneAngle(spanOf(x),i,sc.length), lp=P(a,off-18), lines=wrapLines(s.title||'untitled scene',22,2), ddx=Math.sin(rad(a)), anchor= ddx>.3?'end': ddx<-.3?'start':'middle', idy=Math.cos(rad(a)), sh=14*(lines.length-1), sy= idy<-.3? lp.y-sh-2 : idy>.3? lp.y+10 : lp.y+4-sh/2; boxes.push(boxAt(lp.x,anchor,Math.max(...lines.map(t=>t.length*6.5)),sy-11,sy+sh+4)); }); } });
+  if(L===2&&subsVisible()) story.subs.forEach((sp,j)=>{ const off=-subOff(j); for(const x of sp.beats){ const sc=x.scenes; sc.forEach((s,i)=>{ const a=sceneAngle(spanOf(x),i,sc.length), lp=P(a,off-18), lines=wrapLines(s.title||'untitled scene',22,2), anchor=anchorAt(a,-1,.3), v=vertAt(a,-1), sh=14*(lines.length-1), sy= v==='up'? lp.y-sh-2 : v==='down'? lp.y+10 : lp.y+4-sh/2; boxes.push(boxAt(lp.x,anchor,Math.max(...lines.map(t=>t.length*6.5)),sy-11,sy+sh+4)); }); } });
   if(subsVisible()) story.subs.forEach((sp,j)=>{ const off=-subOff(j), rr=rR+off, col=sp.col, ou='u-'+sp.id; if(rr<50) return;
     const isSub=sel&&sel.t==='sub'&&sel.id===sp.id, bs=sp.beats, sw=subW(), gapPx=R*k*.09;
     mid+=`<circle class="subring ${isSub?'sel':''}" data-o="${ou}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${rr.toFixed(1)}" stroke="${col}"/>`;
@@ -100,11 +101,11 @@ export function render(){
           // its label block (role, who's here, what happens), on whichever side of the ring is clear: preferred toward the centre at mid zoom,
           // toward the main ring up close; if that side would run into a scene title (or another label), it takes the other side
           const role=wrapLines(tb.n,22,2), txt=wrapLines(x.text||'What happens here?',28,2), cast=(x.cast||[]).filter(y=>ch(y.c)), nc=cast.length, lh=13, rH=lh*(role.length-1), span=(nc-1)*17;
-          const lay=out=>{ const dx=Math.sin(rad(am)), dy=-Math.cos(rad(am)), lp=P(am, out? off+r+9 : off-r-9), ox= out? dx : -dx, oy= out? dy : -dy, anchor= ox>.25?'start': ox<-.25?'end':'middle', up=oy<-.3;
-            const rTop= up? lp.y-2-rH : oy>.3? lp.y+12 : lp.y+4-rH/2, rowY= nc? (up? rTop-21 : rTop+rH+14) : 0, tTop= up? (nc? rowY-13 : rTop-lh)-(txt.length-1)*lh : (nc? rowY+20 : rTop+role.length*lh);
+          const lay=out=>{ const lp=P(am, out? off+r+9 : off-r-9), anchor=anchorAt(am,out?1:-1,.25), v=vertAt(am,out?1:-1), up=v==='up';
+            const rTop= up? lp.y-2-rH : v==='down'? lp.y+12 : lp.y+4-rH/2, rowY= nc? (up? rTop-21 : rTop+rH+14) : 0, tTop= up? (nc? rowY-13 : rTop-lh)-(txt.length-1)*lh : (nc? rowY+20 : rTop+role.length*lh);
             const w=Math.max(...role.map(t=>t.length*6), ...txt.map(t=>t.length*5.6), nc? span+15 : 0), y1= up? tTop-11 : rTop-11, y2= up? rTop+rH+4 : tTop+(txt.length-1)*lh+4;
             return {lp,anchor,rTop,rowY,tTop,box:boxAt(lp.x,anchor,w,y1,y2)}; };
-          const pref= L===2, A1=lay(pref), A2=lay(!pref), Lb= !hits(A1.box)? A1 : !hits(A2.box)? A2 : A1; boxes.push(Lb.box);
+          const pref= L===2, A1=lay(pref), A2=lay(!pref), Lb=pickSide(A1,A2,boxes); boxes.push(Lb.box);
           const {lp,anchor,rTop,rowY,tTop}=Lb;
           role.forEach((t,i)=>labels+=`<text class="sbl${zoom()<2.3?' dt k-sub':''}" data-o="${os}" x="${lp.x.toFixed(1)}" y="${(rTop+i*lh).toFixed(1)}" text-anchor="${anchor}" fill="${col}">${esc(t)}</text>`);
           txt.forEach((t,i)=>labels+=`<text class="bsub${x.text?'':' empty'} sbt dt k-text" data-o="${os}" x="${lp.x.toFixed(1)}" y="${(tTop+i*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`);
@@ -118,8 +119,8 @@ export function render(){
       if(L===2){ const sc=x.scenes;
         sc.forEach((s,i)=>{ const a=sceneAngle(spanOf(x),i,sc.length), q2=P(a,off); if(!onScreen(q2)) return; const isSc=sel&&sel.t==='scene'&&sel.id===s.id;
           top+=`<g class="scene ${isSc?'sel':''}" data-scene="${s.id}" data-o="c-${s.id}" transform="translate(${q2.x.toFixed(1)},${q2.y.toFixed(1)})"><title>${esc(s.title||'untitled scene')}</title><circle r="11" fill="transparent"/><circle class="sd" r="5.5" stroke="${col}"/></g>`;
-          const lp=P(a,off-18), lines=wrapLines(s.title||'untitled scene',22,2), ddx=Math.sin(rad(a)), anchor= ddx>.3?'end': ddx<-.3?'start':'middle';
-          const idy=Math.cos(rad(a)), sh=14*(lines.length-1), sy= idy<-.3? lp.y-sh-2 : idy>.3? lp.y+10 : lp.y+4-sh/2;
+          const lp=P(a,off-18), lines=wrapLines(s.title||'untitled scene',22,2), anchor=anchorAt(a,-1,.3), v=vertAt(a,-1);
+          const sh=14*(lines.length-1), sy= v==='up'? lp.y-sh-2 : v==='down'? lp.y+10 : lp.y+4-sh/2;
           lines.forEach((t,i)=>labels+=`<text class="sl dt k-scn" data-o="c-${s.id} ${os}" x="${lp.x.toFixed(1)}" y="${(sy+i*14).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`); }); }
     });
     // where two beats touch: one joint handle that moves the shared edge, shortening one as it lengthens the other

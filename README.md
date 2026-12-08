@@ -12,7 +12,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check, then build a static site into dist/
 npm run typecheck
-npm test           # storage, migration and export tests (vitest)
+npm test           # story logic, label, storage, migration and export tests (vitest)
 ```
 
 ## Layout
@@ -29,6 +29,7 @@ npm test           # storage, migration and export tests (vitest)
   - `model.ts` — questions about the story (who's in a beat, what runs alongside it)
   - `camera.ts` — zoom, pan and the geometry of the circle
   - `render.ts` + `patch.ts` — draw the map, patching the SVG so things fade in and out
+  - `labels.ts` — which side of its point a label sits on, and which side of a subplot ring it takes
   - `vis.ts` — what shows when (hover, focus, the Show menu); `peek.ts` — hover highlights
   - `zones.ts` — what the mouse is pointing at
   - `panel.ts` — the right-hand sidebar; `timeline.ts` — the left-hand timeline
