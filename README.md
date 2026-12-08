@@ -34,7 +34,7 @@ npm test           # storage, migration and export tests (vitest)
   - `panel.ts` — the right-hand sidebar; `timeline.ts` — the left-hand timeline
   - `input-map.ts`, `input-panel.ts`, `input-bar.ts`, `input-stories.ts` — mouse, keyboard and files
   - `story-pages.ts` — a story as a tree of pages, for exporting; `export-lk.ts` — as a LegendKeeper
-    `.lk` file; `export-md.ts` — as Markdown pages (for Obsidian; not on a menu yet)
+    `.lk` file
   - `style.css`
 - `reference/` — the single-file prototypes, kept unchanged as the behaviour reference
   (`v0.2.html` is what the module version was checked against)
