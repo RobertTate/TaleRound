@@ -5,7 +5,7 @@ import type { Story, SubBeat, Subplot } from './types';
    The story, its acts, their beats, their scenes; subplots and their beats; the cast and each character.
    Each page has a title and its text in a small Markdown subset (# headings, paragraphs, - and 1. lists with
    one nested level, > quotes, **bold**, *italic*). Links to other pages come from the exporter's Linker,
-   so each export can write them its own way ([[wiki links]], LegendKeeper mentions…). */
+   so the exporter decides how they are written (export-lk.ts writes LegendKeeper mentions). */
 export interface Page { key: string; title: string; kids: Page[]; body: (L: Linker) => string }
 export type Linker = (key: string, text?: string) => string;
 // what kind of page a key is: 'story', 'act', 'beat', 'scene', 'subs', 'sub', 'sb', 'cast', 'char'

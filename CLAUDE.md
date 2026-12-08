@@ -15,7 +15,7 @@ This file holds what the README doesn't: how to work in this repo.
 ## How the code is written
 
 - Plain TypeScript and DOM, no framework. Match the style of the file you're in.
-  The older modules are dense, with many one-line functions. Newer ones (`storage.ts`, `migrate.ts`, the exporters) are more spread out.
+  The older modules are dense, with many one-line functions. Newer ones (`storage.ts`, `migrate.ts`, `export-lk.ts`) are more spread out.
 - Strict mode is on file by file: `scripts/check-strict.mjs` (run by `npm run typecheck`) fails on strict errors in any
   file not on its `NOT_YET` list. New files are strict. To move a file over, take it off the list and fix what it reports,
   without changing behaviour. Files still on the list are checked the old, loose way.
@@ -27,7 +27,7 @@ This file holds what the README doesn't: how to work in this repo.
 
 ## Exports
 
-- `story-pages.ts` builds one tree of pages for a story (titles, text, nesting). The exporters turn it into files.
+- `story-pages.ts` builds one tree of pages for a story (titles, text, nesting). `export-lk.ts` turns it into a file.
 - `export-lk.ts` writes a LegendKeeper `.lk` file (gzipped JSON). This is the one on the Export menus.
   The format isn't documented. What we know came from LegendKeeper's own exports and test imports:
   - LegendKeeper sorts sibling pages by `pos` (plain string order). It accepts files with no `hash` and gives pages fresh IDs on import.
@@ -35,7 +35,7 @@ This file holds what the README doesn't: how to work in this repo.
   - Its IDs are 8 lowercase letters and digits, starting with a letter. Ours follow the same format.
   - On import it adds an empty "Main" tab to the top page. Large imports can take a while to appear.
   - `createdBy` is left out on purpose. If imports ever start failing, adding it back is the first thing to try.
-- `export-md.ts` writes wiki-link Markdown (for Obsidian). It isn't on a menu.
+- A Markdown (Obsidian) exporter was written and removed in 0.3.0, since nothing used it. It's in git history if wanted.
 - Notion was tried and dropped: its importer always splits a page from its sub-pages. Don't suggest it again
   unless the user brings it up.
 - `test-exports/` is gitignored scratch space for files to hand-import into other tools.
