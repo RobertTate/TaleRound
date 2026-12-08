@@ -14,8 +14,11 @@ This file holds what the README doesn't: how to work in this repo.
 
 ## How the code is written
 
-- Plain TypeScript and DOM, no framework. `strict` is off, so much of the code is untyped. Match the style of the file you're in.
+- Plain TypeScript and DOM, no framework. Match the style of the file you're in.
   The older modules are dense, with many one-line functions. Newer ones (`storage.ts`, `migrate.ts`, the exporters) are more spread out.
+- Strict mode is on file by file: `scripts/check-strict.mjs` (run by `npm run typecheck`) fails on strict errors in any
+  file not on its `NOT_YET` list. New files are strict. To move a file over, take it off the list and fix what it reports,
+  without changing behaviour. Files still on the list are checked the old, loose way.
 - Each module opens with a `/* ===== what this is ===== */` comment that says what it's for. Keep it accurate when the module changes.
 - `reference/` holds the single-file prototypes. They are the behaviour reference: never edit them.
 - To change the shape of a saved story, bump `SCHEMA` in `migrate.ts` and add a step. Old saves and `.taleround` files must still open.

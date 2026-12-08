@@ -36,4 +36,4 @@ IMPORT.addEventListener('change', () => { const f = IMPORT.files?.[0]; IMPORT.va
 addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
 addEventListener('drop', e => { const f = e.dataTransfer?.files?.[0]; if (!f) return; e.preventDefault(); importIt(f); });
 
-document.getElementById('storiesbtn').addEventListener('click', () => open({ t: 'stories' }));
+document.getElementById('storiesbtn')!.addEventListener('click', () => open({ t: 'stories' }));
