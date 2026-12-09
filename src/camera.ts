@@ -32,6 +32,9 @@ export function flyTo(x:number,y:number,k:number,ms=520){
   const step=(now:number)=>{ const u=Math.min(1,(now-t0)/ms), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
     cam.x=a.x+(x-a.x)*e; cam.y=a.y+(y-a.y)*e; cam.k=Math.exp(lk0+(lk1-lk0)*e); render(); if(u<1) anim=requestAnimationFrame(step); };
   anim=requestAnimationFrame(step); }
+// keep the circle in reach: the view's centre can't stray further from the circle's centre than the ring plus
+// 40% of the screen, so some of the ring is always on screen however far you drag or zoom out off to one side
+export function clampCam(){ const lim=R+.4*Math.min(VW(),H)/cam.k, d=Math.hypot(cam.x,cam.y); if(d>lim){ cam.x*=lim/d; cam.y*=lim/d; } }
 export function fit(){ measure(); flyTo(0,0,kFit); }
 export function beatK(b:Arcish){ return Math.min(14*kFit, .62*VW()/(rad(b.e-b.s)*R)); }
 export function flyBeat(b:Arcish){ measure(); const w=WP(b.a); flyTo(w.x,w.y,beatK(b)); }
@@ -48,6 +51,6 @@ export function wheelZoom(mx:number,my:number,dy:number){ cancelAnimationFrame(a
   wz={k,mx,my,w:toW(mx,my)};   // restart the glide on every notch (a pan or a fly may have stopped it)
   const step=()=>{ if(!wz) return; const lk=Math.log(cam.k), lt=Math.log(wz.k), d=lt-lk;
       cam.k= Math.abs(d)<.002? wz.k : Math.exp(lk+d*.28);
-      cam.x=wz.w.x-(wz.mx-VW()/2)/cam.k; cam.y=wz.w.y-(wz.my-H/2)/cam.k; render();
+      cam.x=wz.w.x-(wz.mx-VW()/2)/cam.k; cam.y=wz.w.y-(wz.my-H/2)/cam.k; clampCam(); render();
       if(cam.k===wz.k) wz=null; else anim=requestAnimationFrame(step); };
   anim=requestAnimationFrame(step); }
