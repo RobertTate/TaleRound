@@ -39,8 +39,9 @@ npm test           # storage, migration and export tests (vitest)
 - `reference/` — the single-file prototypes, kept unchanged as the behaviour reference
   (`v0.2.html` is what the module version was checked against)
 
-The types are loose for now (`strict` is off): the code was moved from the single
-file as it was, and will be tightened module by module.
+Strict mode is being turned on a module at a time. `npm run typecheck` also runs
+`scripts/check-strict.mjs`, which holds every file in `src/` to `strict` except the ones on
+its `NOT_YET` list.
 
 ## Saving
 

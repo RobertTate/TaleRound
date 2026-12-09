@@ -65,9 +65,9 @@ BEATS.forEach((b,i)=>{
   const pa= i? BEATS[i-1].a : BEATS[15].a-360, na= i<15? BEATS[i+1].a : BEATS[0].a+360;
   b.s=(pa+b.a)/2; b.e=(b.a+na)/2; });
 export const BK=Object.fromEntries(BEATS.map(b=>[b.k,b]));
-export const beatsInAct=i=> BEATS.filter(b=>b.act===i);
-export const world=a=> (a>270||a<90)? 'The Known' : 'The Unknown';
-export const self=a=> a<180? 'The Old Self' : 'The New Self';
+export const beatsInAct=(i:number)=> BEATS.filter(b=>b.act===i);
+export const world=(a:number)=> (a>270||a<90)? 'The Known' : 'The Unknown';
+export const self=(a:number)=> a<180? 'The Old Self' : 'The New Self';
 // archetype descriptions adapted from the author's template
 export const ARCH:Record<string,Arch>={
   hero:        {n:'Hero',              col:'#6741d9', d:'The protagonist, who goes on a journey or quest, faces challenges and obstacles, and ultimately triumphs over adversity.'},

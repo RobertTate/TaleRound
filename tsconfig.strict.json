@@ -1,0 +1,9 @@
+{
+  // The same project with strict on. scripts/check-strict.mjs runs it and reports only
+  // the files that have been moved over (all of them except its NOT_YET list).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true
+  }
+}
