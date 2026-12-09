@@ -28,6 +28,14 @@
 <aside id="panel"></aside>
 <div id="hint">Scroll to zoom · drag to pan · click an act, beat or scene to open it</div>
 <input type="file" id="importfile" accept=".taleround,.json,application/json" hidden>
+<!-- shown by style.css on phone-sized screens; "Continue anyway" is wired up in main.ts -->
+<div id="narrow" role="dialog" aria-modal="true" aria-labelledby="narrowT"><div class="card">
+  <span class="ver">TaleRound</span>
+  <h2 id="narrowT">Made for bigger screens</h2>
+  <p>TaleRound works best on a computer or a tablet. On a screen this small, the story map and its side panels won't fit.</p>
+  <p class="tip">On a tablet, try turning it sideways.</p>
+  <button id="narrowOk">Continue anyway</button>
+</div></div>
 <div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

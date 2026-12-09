@@ -53,6 +53,13 @@ Ocean depths, Campfire, Enchanted forest and Cyberpunk neon. It starts on
 `localStorage` (`taleround.theme`). To add a theme, add a block to `src/themes.css` and list it in
 `THEMES` in `src/themes.ts`.
 
+## Screen size
+
+TaleRound is made for computers and tablets. On a screen narrower than 720px (a phone held
+upright) or shorter than 480px (a phone on its side), it shows a "Made for bigger screens" notice
+over the app, with a "Continue anyway" button. Tablets in portrait (768px and up, iPad mini 744px)
+get the app as normal. The rule is a media query on `#narrow` in `src/style.css`.
+
 ## Saving
 
 Stories are kept in IndexedDB in the browser (database `taleround`), written about 300 ms
