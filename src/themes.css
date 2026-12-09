@@ -1,0 +1,115 @@
+/* ===== themes: the colours of the app, one block per theme =====
+   style.css never names a colour for the chrome; it uses these variables. Each theme sets all
+   of them on <html data-theme="…">. :root holds Light, so a missing or unknown theme still looks
+   right. Act, archetype and subplot colours belong to the story (template.ts), not the theme,
+   and stay the same everywhere.
+
+   To add a theme: copy a block below, give it a new data-theme id, change the values, add any
+   decoration (see Starry night), and list it in THEMES in src/themes.ts. */
+
+:root{
+  color-scheme:light;
+  /* page and panels */
+  --bg:#f6f5f1;              /* behind the map */
+  --surface:#fff;            /* sidebars, menus, buttons, cards */
+  --surface-2:#fcfcfa;       /* inputs, quiet cards */
+  --hover:#f4f2ee;           /* row hover */
+  --hover-strong:#ebe8e1;
+  --chip:#f3f2ee;            /* little grey chips and the segmented control */
+  --bar-bg:rgba(255,255,255,.92);   /* the top bar, blurred over the map */
+  /* text */
+  --ink:#1d1d1f; --muted:#6e6c66; --faint:#a19e96;
+  --on-ink:#fff;             /* text on an ink-filled thing (the toast, the open scene) */
+  --on-accent:#fff;          /* text on the accent (the TaleRound badge) */
+  /* lines */
+  --line:#e4e1da; --line-soft:#ecebe6; --line-strong:#d6d2c8; --line-hover:#c9c5bc;
+  /* accent and story meaning */
+  --accent:#6741d9; --accent-soft:#f1edfd; --accent-mid:#b9a8ee;
+  --weak:#b42318; --weak-soft:#fdecea; --weak-line:#f0c9c4; --weak-mid:#e5a39b;
+  --but:#b45309; --but-soft:#fdf3e7;
+  --neutral:#495057;         /* the sidebar's colour for pages that belong to no act (Subplots, Stories) */
+  --toast-link:#c7b8ff;
+  /* the map */
+  --ring:#fff;               /* the outline that lifts dots and badges off the map */
+  --halo:rgba(255,255,255,.9);   /* the glow behind hover text */
+  --map-ring:#d9d3e6; --map-axis:#cfc9bd; --map-axis-label:#bdb8ad; --map-axis-label-hi:#8a857b;
+  --act-text:brightness(.8); /* act titles on the map, shaded from the act colour */
+  /* shadows */
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);
+  --shadow-pop-c:rgba(0,0,0,.1);
+}
+
+/* ---------- Dark: the base theme, at night ---------- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141416; --surface:#1e1e22; --surface-2:#232328; --hover:#2a2a30; --hover-strong:#33333a; --chip:#2a2a30;
+  --bar-bg:rgba(24,24,27,.9);
+  --ink:#ecebe8; --muted:#a8a59d; --faint:#75726b; --on-ink:#141416; --on-accent:#fff;
+  --line:#323238; --line-soft:#2b2b31; --line-strong:#45454c; --line-hover:#5a5a62;
+  --accent:#7c5ce6; --accent-soft:#2a2340; --accent-mid:#5b47a3;
+  --weak:#f97066; --weak-soft:#3b1f1c; --weak-line:#6e2d27; --weak-mid:#a3544b;
+  --but:#f59e3b; --but-soft:#3a2a17;
+  --neutral:#9aa1a9; --toast-link:#5b3cc4;
+  --ring:#1e1e22; --halo:rgba(20,20,22,.9);
+  --map-ring:#3e3a4f; --map-axis:#3c3b40; --map-axis-label:#5d5b57; --map-axis-label-hi:#a8a59d;
+  --act-text:brightness(1.3);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.35);
+  --shadow-pop-c:rgba(0,0,0,.45);
+}
+
+/* ---------- Starry night: a deep blue sky with twinkling stars ---------- */
+:root[data-theme="starry"]{
+  color-scheme:dark;
+  --bg:#0a0f24; --surface:rgba(16,22,48,.94); --surface-2:rgba(26,34,68,.9); --hover:#1c2550; --hover-strong:#26305e; --chip:#1c2550;
+  --bar-bg:rgba(10,15,36,.78);
+  --ink:#e8ecfa; --muted:#a3accb; --faint:#6c7599; --on-ink:#0a0f24; --on-accent:#0a0f24;
+  --line:#253060; --line-soft:#1f2852; --line-strong:#34407a; --line-hover:#4a579a;
+  --accent:#f2cc6b; --accent-soft:#2b2a3a; --accent-mid:#8a7740;
+  --weak:#ff8a80; --weak-soft:#3a1d2c; --weak-line:#6e2d3c; --weak-mid:#a3545e;
+  --but:#ffb35c; --but-soft:#3a2c25;
+  --neutral:#a3accb; --toast-link:#6b4b00;
+  --ring:#101630; --halo:rgba(10,15,36,.85);
+  --map-ring:#3a4580; --map-axis:#2c3770; --map-axis-label:#4f5c94; --map-axis-label-hi:#c9d0ee;
+  --act-text:brightness(1.35);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.5);
+  --shadow-pop-c:rgba(0,0,0,.55);
+}
+/* the sky: a soft glow near the horizon, two layers of stars, and the brighter ones twinkle */
+/* the sky sits on <html>, so the star layers (behind everything, z-index -1) show over it */
+[data-theme="starry"] body{background:transparent}
+:root[data-theme="starry"]{
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 115%,rgba(88,70,180,.35),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% -10%,rgba(40,90,170,.3),transparent 70%),
+    var(--bg);
+}
+[data-theme="starry"] body::before,[data-theme="starry"] body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+}
+[data-theme="starry"] body::before{
+  background-image:
+    radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 140px 90px,rgba(255,255,255,.8) 50%,transparent 51%),
+    radial-gradient(1px 1px at 230px 160px,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 60px 210px,rgba(220,230,255,.75) 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 180px 250px,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 270px 40px,rgba(255,255,255,.55) 50%,transparent 51%),
+    radial-gradient(1px 1px at 100px 140px,rgba(255,255,255,.5) 50%,transparent 51%),
+    radial-gradient(1px 1px at 200px 20px,rgba(230,236,255,.7) 50%,transparent 51%),
+    radial-gradient(1px 1px at 290px 220px,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 30px 120px,rgba(255,255,255,.45) 50%,transparent 51%);
+  background-size:300px 280px;
+  opacity:.7;
+}
+[data-theme="starry"] body::after{
+  background-image:
+    radial-gradient(2px 2px at 90px 120px,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 380px 60px,#fff6d8 50%,transparent 51%),
+    radial-gradient(2px 2px at 520px 330px,#dce6ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 250px 420px,#fff 50%,transparent 51%);
+  background-size:640px 520px;
+  animation:tr-twinkle 4.5s ease-in-out infinite alternate;
+}
+@keyframes tr-twinkle{from{opacity:.35}to{opacity:1}}
+[data-theme="starry"] #bar,[data-theme="starry"] #panel,[data-theme="starry"] #tl{backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){[data-theme="starry"] body::after{animation:none;opacity:.8}}

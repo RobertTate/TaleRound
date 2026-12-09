@@ -36,8 +36,8 @@ export function render(){
     hub+=`<g class="actchip ${on?'sel':''}" data-act="${i}" data-o="a-${i}" transform="translate(${p.x.toFixed(1)},${y0.toFixed(1)})"><rect class="ah" x="${(-w/2).toFixed(1)}" y="-19" width="${w.toFixed(1)}" height="${36+sh}" rx="8" fill="${A.col}"/><text class="an" text-anchor="middle" y="-4" fill="${A.col}">${esc(A.n.toUpperCase())}</text><text class="at" text-anchor="middle" y="11" fill="${A.col}">${esc(A.name)}</text></g>`;
     hl.forEach((t,j)=>{ hub+=`<text class="acthead" data-act="${i}" data-o="a-${i}" x="${p.x.toFixed(1)}" y="${(y0+29+j*14).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`; }); });
   if(onScreen(c,80)){ const n=story.chars.length;
-    hub+=`<g class="hub" data-cast="1" data-o="h" transform="translate(${c.x.toFixed(1)},${c.y.toFixed(1)})"><circle r="38" fill="#fff" stroke="${sel&&(sel.t==='cast'||sel.t==='char')?'var(--ink)':'#d6d2c8'}" stroke-width="1.5"/>`
-      + `<text text-anchor="middle" y="-1" font-size="12" font-weight="650" fill="#1d1d1f">Cast</text><text text-anchor="middle" y="13" font-size="10.5" fill="#6e6c66">${n} in cast</text></g>`; }
+    hub+=`<g class="hub" data-cast="1" data-o="h" transform="translate(${c.x.toFixed(1)},${c.y.toFixed(1)})"><circle r="38" fill="var(--surface)" stroke="${sel&&(sel.t==='cast'||sel.t==='char')?'var(--ink)':'var(--line-strong)'}" stroke-width="1.5"/>`
+      + `<text text-anchor="middle" y="-1" font-size="12" font-weight="650" fill="var(--ink)">Cast</text><text text-anchor="middle" y="13" font-size="10.5" fill="var(--muted)">${n} in cast</text></g>`; }
   mid+=`<circle class="ring" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${rR.toFixed(1)}"/>`;
   const bw=bandW();
   // label boxes already placed this frame, so later labels can step around them
@@ -65,7 +65,7 @@ export function render(){
     }
     // who's here: badges coloured by the mask they wear in this beat (a detail)
     if(L>0){ d.cast.forEach((x,j)=>{ const C=ch(x.c); if(!C) return; const q= row? {x:row.x0+j*21, y:row.y} : P(b.a,-30-j*22); if(!onScreen(q)) return;
-        top+=`<g class="badge dt k-cast" data-char="${C.id}" data-o="${ob}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${esc(C.name)} as ${ARCH[x.m].n}</title>${C.kind&&C.kind!=='person'?`<rect x="-9" y="-9" width="18" height="18" rx="4" fill="${ARCH[x.m].col}" stroke="#fff" stroke-width="1.5"/>`:`<circle r="9" fill="${ARCH[x.m].col}" stroke="#fff" stroke-width="1.5"/>`}<text text-anchor="middle" y="3.3">${esc(initials(C.name))}</text></g>`; }); }
+        top+=`<g class="badge dt k-cast" data-char="${C.id}" data-o="${ob}" transform="translate(${q.x.toFixed(1)},${q.y.toFixed(1)})"><title>${esc(C.name)} as ${ARCH[x.m].n}</title>${C.kind&&C.kind!=='person'?`<rect x="-9" y="-9" width="18" height="18" rx="4" fill="${ARCH[x.m].col}" stroke="var(--ring)" stroke-width="1.5"/>`:`<circle r="9" fill="${ARCH[x.m].col}" stroke="var(--ring)" stroke-width="1.5"/>`}<text text-anchor="middle" y="3.3">${esc(initials(C.name))}</text></g>`; }); }
     // SCENES: points inside the beat, in order; their titles are details
     if(L===2){ const sc=d.scenes;
       sc.forEach((s,j)=>{ const a=sceneAngle(b,j,sc.length), q=P(a); if(!onScreen(q)) return;
@@ -111,7 +111,7 @@ export function render(){
           txt.forEach((t,i)=>labels+=`<text class="bsub${x.text?'':' empty'} sbt dt k-text" data-o="${os}" x="${lp.x.toFixed(1)}" y="${(tTop+i*lh).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`);
           if(nc){ const x0= anchor==='start'? lp.x+7.5 : anchor==='end'? lp.x-7.5-span : lp.x-span/2;
             cast.forEach((y,i)=>{ const C=ch(y.c), A=ARCH[y.m], bx=x0+i*17;
-              top+=`<g class="badge sm dt k-cast" data-char="${C.id}" data-o="${os}" transform="translate(${bx.toFixed(1)},${rowY.toFixed(1)})"><title>${esc(C.name)} as ${A.n}</title>${C.kind&&C.kind!=='person'?`<rect x="-7.5" y="-7.5" width="15" height="15" rx="3.5" fill="${A.col}" stroke="#fff" stroke-width="1.5"/>`:`<circle r="7.5" fill="${A.col}" stroke="#fff" stroke-width="1.5"/>`}<text text-anchor="middle" y="2.8">${esc(initials(C.name))}</text></g>`; }); } } }
+              top+=`<g class="badge sm dt k-cast" data-char="${C.id}" data-o="${os}" transform="translate(${bx.toFixed(1)},${rowY.toFixed(1)})"><title>${esc(C.name)} as ${A.n}</title>${C.kind&&C.kind!=='person'?`<rect x="-7.5" y="-7.5" width="15" height="15" rx="3.5" fill="${A.col}" stroke="var(--ring)" stroke-width="1.5"/>`:`<circle r="7.5" fill="${A.col}" stroke="var(--ring)" stroke-width="1.5"/>`}<text text-anchor="middle" y="2.8">${esc(initials(C.name))}</text></g>`; }); } } }
       // handles at each end: drag to stretch or shorten
       if(L>0) for(const w of ['s','e']){ if(w==='s'? touches(bs[m-1],x) : touches(x,bs[m+1])) continue;   // a shared edge gets one joint handle instead (below)
         const h=P(x[w],off); if(onScreen(h)) top+=`<circle class="sbend dt k-sub" data-o="${os}" data-sb="${x.id}" data-sbend="${w}" cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="4.5" stroke="${col}"><title>Drag to change when this ${w==='s'?'starts':'ends'}</title></circle>`; }
@@ -134,7 +134,7 @@ export function render(){
   });
   // LINKS: therefore / but between each beat and the next (details: they belong to both beats)
   for(const b of BEATS){ if(b.i===15) continue; const v=beatData(b.k).next, p=P(b.e), o2=`b-${b.k} b-${BEATS[b.i+1].k}`; if(!onScreen(p)) continue;
-    if(L===0){ top+=`<circle class="ldot dt k-links" data-o="${o2}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${v==='therefore'?'#1d1d1f':v==='but'?'#b45309':'#fff'}" stroke="${v?'#fff':'#b42318'}" stroke-width="1.5" ${v?'':'stroke-dasharray="2 2"'}><title>${v||'and then?'}: ${esc(b.n)} → ${esc(BEATS[b.i+1].n)}</title></circle>`; continue; }
+    if(L===0){ top+=`<circle class="ldot dt k-links" data-o="${o2}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${v==='therefore'?'var(--ink)':v==='but'?'var(--but)':'var(--surface)'}" stroke="${v?'var(--ring)':'var(--weak)'}" stroke-width="1.5" ${v?'':'stroke-dasharray="2 2"'}><title>${v||'and then?'}: ${esc(b.n)} → ${esc(BEATS[b.i+1].n)}</title></circle>`; continue; }
     const label=v||'and then?', w= v==='therefore'?74: v==='but'?36:70;
     top+=`<g class="chip dt k-links ${v==='but'?'but':''} ${v?'':'weak'}" data-o="${o2}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><title>${esc(b.n)} → ${esc(BEATS[b.i+1].n)}</title><rect x="${-w/2}" y="-9.5" width="${w}" height="19" rx="9.5"/><text text-anchor="middle" y="3.4">${label.toUpperCase()}</text></g>`; }
   patch(worldG,back+mid); patch(frontG,hub+labels+top);   // act labels and the hub at the back, so hover text reads over them

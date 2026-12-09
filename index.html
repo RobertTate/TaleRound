@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>TaleRound · Hero's Journey</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the theme you picked (or your system's light or dark), set before anything draws; see src/themes.ts -->
+<script>try{var t=localStorage.getItem("taleround.theme");if(!t||t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -14,11 +16,12 @@
   <span class="sp"></span>
   <button id="castbtn" title="Your cast and the archetype masks they wear"><span class="dots" id="castdots"></span>Cast &amp; archetypes</button>
   <button id="subbtn" title="Subplots: smaller journeys that run alongside the main one">Subplots</button>
-  <span class="showwrap"><button id="showbtn" title="Choose what the map always shows">Show</button><div id="showmenu"><div class="sh">Always show on the map</div><label><input type="checkbox" data-show="name">Names when zoomed out</label><label><input type="checkbox" data-show="text">What happens in each beat</label><label><input type="checkbox" data-show="cast">Who's in each beat</label><label><input type="checkbox" data-show="links">Therefore / but links</label><label><input type="checkbox" data-show="sub">Subplot details</label><label><input type="checkbox" data-show="scn">Scene titles</label></div></span>
+  <span class="showwrap"><button id="showbtn" title="Choose what the map always shows">Show</button><div id="showmenu" class="menu"><div class="sh">Always show on the map</div><label><input type="checkbox" data-show="name">Names when zoomed out</label><label><input type="checkbox" data-show="text">What happens in each beat</label><label><input type="checkbox" data-show="cast">Who's in each beat</label><label><input type="checkbox" data-show="links">Therefore / but links</label><label><input type="checkbox" data-show="sub">Subplot details</label><label><input type="checkbox" data-show="scn">Scene titles</label></div></span>
   <button id="fit">Whole story</button>
   <span class="sep"></span>
   <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
   <button id="storiesbtn" title="Your stories: open, start, import and export">Stories</button>
+  <span class="themewrap"><button id="themebtn" title="Change how TaleRound looks">Theme</button><div id="thememenu" class="menu"></div></span>
 </div>
 <svg id="cv"><g id="world"></g><g id="peekl" pointer-events="none"></g><g id="front"></g></svg>
 <aside id="tl"></aside>
