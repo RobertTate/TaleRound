@@ -24,6 +24,16 @@ select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:
 #hint{position:fixed;left:16px;bottom:14px;color:var(--faint);font-size:12px;z-index:3;pointer-events:none}
 #hint{transition:opacity .4s}
 #hint.gone{opacity:0}
+/* the "made for bigger screens" notice: phones (narrower than 720px, so tablets in portrait still pass) and phones on their side (under 480px tall) */
+#narrow{display:none;position:fixed;inset:0;z-index:20;background:var(--sky,var(--bg));align-items:center;justify-content:center;padding:20px}
+@media (max-width:719px),(max-height:479px){ #narrow{display:flex} }
+body.narrow-ok #narrow{display:none}
+#narrow .card{max-width:360px;max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px 22px 20px;text-align:center}
+#narrow .ver{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--on-accent);background:var(--accent);border-radius:6px;padding:2px 7px}
+#narrow h2{font-size:18px;margin:14px 0 8px}
+#narrow p{margin:0 0 10px;color:var(--muted)}
+#narrow p.tip{font-size:13px;color:var(--faint);margin-bottom:16px}
+#narrow button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;padding:7px 16px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--on-ink);border-radius:8px;padding:7px 8px 7px 14px;z-index:8;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{background:none;border:none;color:var(--toast-link);font-weight:600;padding:2px 6px}

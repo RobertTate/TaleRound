@@ -15,6 +15,9 @@ import './input-theme';
 declare const __APP_VERSION__: string;
 document.querySelector<HTMLElement>('#bar .ver')!.title = `v${__APP_VERSION__}`;
 
+// the phone-sized-screen notice (style.css decides when it shows): "Continue anyway" hides it until the page is reloaded
+document.getElementById('narrowOk')!.onclick = () => document.body.classList.add('narrow-ok');
+
 // open the last story you worked on (or bring over an older save, or start with the sample), then draw
 initLibrary()
   .then(() => { measure(); Object.assign(cam, { x: 0, y: 0, k: kFit }); all(); })
