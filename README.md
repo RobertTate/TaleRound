@@ -47,7 +47,8 @@ its `NOT_YET` list.
 
 ## Themes
 
-The Theme menu in the top bar switches between Light, Dark and Starry night. It starts on
+The Theme menu in the top bar switches between Light, Dark, Starry night, Medieval parchment,
+Ocean depths, Campfire, Enchanted forest and Cyberpunk neon. It starts on
 "Match my system", which follows the system's light or dark setting. The pick is kept in
 `localStorage` (`taleround.theme`). To add a theme, add a block to `src/themes.css` and list it in
 `THEMES` in `src/themes.ts`.

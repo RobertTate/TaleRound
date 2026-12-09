@@ -6,4 +6,6 @@ import pkg from './package.json' with { type: 'json' };
 export default defineConfig({
   base: './',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // tests skip CSS unless asked; themes.test.ts reads themes.css as text
+  test: { css: { include: [/themes\.css/] } },
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import css from './themes.css?raw';
 import { AUTO, THEMES, parseChoice, resolveTheme } from './themes';
 
 describe('themes', () => {
@@ -22,5 +23,9 @@ describe('themes', () => {
     expect(resolveTheme(AUTO, true).id).toBe('dark');
     expect(resolveTheme('starry', false).id).toBe('starry');
     expect(resolveTheme('light', true).id).toBe('light');
+  });
+
+  it('has a block of colours in themes.css for every theme but Light (which is the default)', () => {
+    for (const t of THEMES.filter(t => t.id !== 'light')) expect(css).toContain(`:root[data-theme="${t.id}"]{`);
   });
 });

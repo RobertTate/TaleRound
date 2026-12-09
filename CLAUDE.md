@@ -32,7 +32,8 @@ This file holds what the README doesn't: how to work in this repo.
   adding one to every theme block if nothing fits. Text on a coloured fill (act, archetype or subplot colour) stays `#fff`.
 - Act, archetype and subplot colours belong to the story (`template.ts`), not the theme, and are the same in every theme.
 - A new theme is a block in `themes.css` (all the variables, plus any decoration, like Starry night's stars) and an
-  entry in `THEMES` in `themes.ts`. Flashy extras should be CSS only, and anything that moves should stop under
+  entry in `THEMES` in `themes.ts`. A theme with a scene behind the map also goes in the "Decorated themes" selectors
+  at the top of that part of `themes.css`. `themes.test.ts` checks every theme has a block. Flashy extras should be CSS only, and anything that moves should stop under
   `prefers-reduced-motion`.
 - `index.html` has a tiny inline script that sets the theme before the page draws, so there's no flash. It repeats
   the storage key and the "auto" rule from `themes.ts`; change them together.

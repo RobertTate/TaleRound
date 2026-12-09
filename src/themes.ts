@@ -18,6 +18,11 @@ export const THEMES: Theme[] = [
   { id: 'light', name: 'Light', dark: false, swatch: ['#f6f5f1', '#ffffff', '#6741d9'] },
   { id: 'dark', name: 'Dark', dark: true, swatch: ['#141416', '#1e1e22', '#7c5ce6'] },
   { id: 'starry', name: 'Starry night', dark: true, swatch: ['#0a0f24', '#1c2550', '#f2cc6b'] },
+  { id: 'parchment', name: 'Medieval parchment', dark: false, swatch: ['#ecdfc0', '#f6ecd4', '#8e2a1c'] },
+  { id: 'ocean', name: 'Ocean depths', dark: true, swatch: ['#05202d', '#0c3b4d', '#3ddbc8'] },
+  { id: 'campfire', name: 'Campfire', dark: true, swatch: ['#170d08', '#33200f', '#ff8c3a'] },
+  { id: 'forest', name: 'Enchanted forest', dark: true, swatch: ['#0b1a12', '#183526', '#a8e27a'] },
+  { id: 'neon', name: 'Cyberpunk neon', dark: true, swatch: ['#0a0614', '#21123d', '#ff2bd6'] },
 ];
 
 export const AUTO = 'auto';
