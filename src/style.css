@@ -52,8 +52,7 @@ select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:
 .actchip .an{font-size:9.5px;font-weight:700;letter-spacing:.14em;opacity:.75}
 .actchip .at{font-size:13px;font-weight:650;filter:var(--act-text)}
 .acthead{font-size:11px;font-style:italic;fill:var(--muted);cursor:pointer}
-.actchip .ah{fill-opacity:0;transition:fill-opacity .2s}
-.actchip.sel .ah{fill-opacity:.14}
+.actchip .ah{fill-opacity:0}   /* invisible: just a bigger target for clicking the act title; the quadrant shows hover and open */
 .hub{cursor:pointer}
 .hub text{pointer-events:none}
 .chip,.ldot{pointer-events:none!important}   /* read-only on the map: change therefore / but in the sidebar */
