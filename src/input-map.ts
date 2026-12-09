@@ -1,4 +1,4 @@
-import { angleAt, cam, cv, kFit, measure, stopGlide, wheelZoom, zoom } from './camera';
+import { angleAt, cam, clampCam, cv, kFit, measure, stopGlide, wheelZoom, zoom } from './camera';
 import { MINW, findSb, subLimits } from './model';
 import { renderPanel } from './panel';
 import { setPeek } from './peek';
@@ -28,7 +28,7 @@ cv.addEventListener('pointermove',(e:any)=>{ const [x,y]=local(e);
     else if(drag.end==='e') X.e=cl(drag.e0+drag.acc,X.s+MINW,hi);
     else { const w=drag.e0-drag.s0; X.s=cl(drag.s0+drag.acc,lo,hi-w); X.e=X.s+w; }
     render(); setPeek({t:'sb',id:X.id}); return; }
-  if(drag.moved){ stopGlide(); cam.x=drag.cam.x-(x-drag.x0)/cam.k; cam.y=drag.cam.y-(y-drag.y0)/cam.k; render(); } });
+  if(drag.moved){ stopGlide(); cam.x=drag.cam.x-(x-drag.x0)/cam.k; cam.y=drag.cam.y-(y-drag.y0)/cam.k; clampCam(); render(); } });
 cv.addEventListener('pointerup',(e:any)=>{ const d=drag; drag=null; cv.classList.remove('panning','dragsb'); if(!d) return;
   if(d.moved){ if(d.sb){ save(); renderPanel(); render(); } return; }
   if(d.join) return;   // a click on a joint handle does nothing

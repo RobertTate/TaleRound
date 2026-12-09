@@ -9,6 +9,7 @@ import './input-map';
 import './input-panel';
 import './input-bar';
 import './input-stories';
+import './input-theme';
 
 // the version from package.json (vite.config.ts fills it in), on the TaleRound badge in the top bar
 declare const __APP_VERSION__: string;

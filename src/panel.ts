@@ -7,7 +7,8 @@ import { ACTS, ARCH, ASK, BEATS, BK, KINDS, beatsInAct, self, world } from './te
 
 /* ================= sidebar ================= */
 export const PNL=document.getElementById('panel');
-export function theme(col){ PNL.style.setProperty('--tc',col); PNL.style.setProperty('--tc-soft',col+'14'); PNL.style.setProperty('--tc-mid',col+'66'); }
+// col is a colour or a var(); the soft and mid tints are it at 8% and 40%
+export function theme(col){ PNL.style.setProperty('--tc',col); PNL.style.setProperty('--tc-soft',`color-mix(in srgb,${col} 8%,transparent)`); PNL.style.setProperty('--tc-mid',`color-mix(in srgb,${col} 40%,transparent)`); }
 export const segHTML=(owner,v)=>`<div class="seg" data-owner="${owner}">${[['therefore','therefore'],['but','but'],['','and then']].map(([k,t])=>`<button data-v="${k}" class="${(v||'')===k?'on':''} ${k==='but'?'but':''} ${k?'':'weak'}">${t}</button>`).join('')}</div>`;
 export const fNode=(attr,kind,title,sub='',arrow='→',style='')=>{ const m=/solid (#[0-9a-f]+)/i.exec(style); return `<a href="#" class="fnode" ${attr}><span class="fk">${m?`<i class="fdot" style="background:${m[1]}"></i>`:''}${kind}</span><span class="ft">${title}</span>${sub?`<span class="fsub">${sub}</span>`:''}<span class="jarr">${arrow}</span></a>`; };
 export const fCur=(kind,title,sub='',id='')=>`<div class="fnode cur"><span class="fk">${kind}</span><span class="ft" ${id?`id="${id}"`:''}>${title}</span>${sub?`<span class="fsub">${sub}</span>`:''}</div>`;
@@ -32,11 +33,11 @@ export function renderPanel(){
   if(sel.t==='act'){ theme(ACTS[sel.i].col); PNL.innerHTML=actHTML(sel.i); }
   else if(sel.t==='beat'){ const b=BK[sel.k]; theme(ACTS[b.act].col); PNL.innerHTML=beatHTML(b); }
   else if(sel.t==='scene'){ const f=findScene(sel.id); theme(f.x? f.sp.col : ACTS[f.b.act].col); PNL.innerHTML=sceneHTML(f); }
-  else if(sel.t==='subs'){ theme('#495057'); PNL.innerHTML=subsHTML(); }
-  else if(sel.t==='stories'){ theme('#495057'); PNL.innerHTML=storiesHTML(); }
+  else if(sel.t==='subs'){ theme('var(--neutral)'); PNL.innerHTML=subsHTML(); }
+  else if(sel.t==='stories'){ theme('var(--neutral)'); PNL.innerHTML=storiesHTML(); }
   else if(sel.t==='sub'){ const sp=subOf(sel.id); theme(sp.col); PNL.innerHTML=subHTML(sp); }
   else if(sel.t==='sb'){ const f=findSb(sel.id); theme(f.sp.col); PNL.innerHTML=sbHTML(f); }
-  else if(sel.t==='cast'){ theme('#6741d9'); PNL.innerHTML=castHTML(); }
+  else if(sel.t==='cast'){ theme('var(--accent)'); PNL.innerHTML=castHTML(); }
   else if(sel.t==='char'){ const C=ch(sel.id); theme(ARCH[C.arch].col); PNL.innerHTML=charHTML(C); }
   // keep the breadcrumb, arrows, close button and the kind pill in view while the panel scrolls
   // order: crumbs (ending in this item's name), its editable text, then its pill and the level above
@@ -70,7 +71,7 @@ export const kidRow=(attr,dot,title,sub,extra='')=>`<li ${attr} title="Open"><sp
 export const kidList=rows=>`<ol class="scenes">${rows.join('')}</ol>`;
 export const kidEmpty=t=>`<div class="scenes-empty">${t}</div>`;
 export const beatDot=b=> `<span class="sdot" style="background:${ACTS[b.act].col}">${b.i+1}</span>`;
-export const castDots=cast=>`<span style="display:inline-flex">${cast.slice(0,4).map(x=>{ const C=ch(x.c); return C? `<span class="mask sm" style="background:${ARCH[x.m].col};margin-left:-4px;border:1.5px solid #fff" title="${esc(C.name)} as ${ARCH[x.m].n}">${esc(initials(C.name))}</span>` : ''; }).join('')}</span>`;
+export const castDots=cast=>`<span style="display:inline-flex">${cast.slice(0,4).map(x=>{ const C=ch(x.c); return C? `<span class="mask sm" style="background:${ARCH[x.m].col};margin-left:-4px;border:1.5px solid var(--ring)" title="${esc(C.name)} as ${ARCH[x.m].n}">${esc(initials(C.name))}</span>` : ''; }).join('')}</span>`;
 export const beatAbout=(b,extra='')=>{ const mir=b.mir&&BK[b.mir];
   return about('About this beat',`<p class="lead">${b.g}</p>${(b.l||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="ctx"><span class="ctxchip">${world(b.a)}</span><span class="ctxchip">${self(b.a)}</span>${mir?`<a href="#" class="ctxchip mir" data-beat="${mir.k}" title="The beat across the circle that echoes this one">Mirrors ${esc(mir.n)} ↔</a>`:''}</div>${extra}`); };
 export const scenesCard=(list,owner)=>kidCard('Scenes in this beat',list.length,`<button class="scadd" data-addscene="${owner}">+ Add scene</button>`,

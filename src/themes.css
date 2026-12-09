@@ -1,0 +1,330 @@
+/* ===== themes: the colours of the app, one block per theme =====
+   style.css never names a colour for the chrome; it uses these variables. Each theme sets all
+   of them on <html data-theme="…">. :root holds Light, so a missing or unknown theme still looks
+   right. Act, archetype and subplot colours belong to the story (template.ts), not the theme,
+   and stay the same everywhere.
+
+   A see-through --surface needs a --surface-solid too, for sticky headers.
+   A theme can also set --font, and paint a scene behind the map with --sky and the body::before and
+   ::after layers (see Decorated themes below).
+
+   To add a theme: copy a block below, give it a new data-theme id, change the values, add any
+   decoration, add its id to the Decorated themes selectors if it has some, and list it in THEMES
+   in src/themes.ts. */
+
+:root{
+  color-scheme:light;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* page and panels */
+  --bg:#f6f5f1;              /* behind the map */
+  --surface:#fff;            /* sidebars, menus, buttons, cards */
+  --surface-2:#fcfcfa;       /* inputs, quiet cards */
+  --hover:#f4f2ee;           /* row hover */
+  --hover-strong:#ebe8e1;
+  --chip:#f3f2ee;            /* little grey chips and the segmented control */
+  --bar-bg:rgba(255,255,255,.92);   /* the top bar, blurred over the map */
+  /* text */
+  --ink:#1d1d1f; --muted:#6e6c66; --faint:#a19e96;
+  --on-ink:#fff;             /* text on an ink-filled thing (the toast, the open scene) */
+  --on-accent:#fff;          /* text on the accent (the TaleRound badge) */
+  /* lines */
+  --line:#e4e1da; --line-soft:#ecebe6; --line-strong:#d6d2c8; --line-hover:#c9c5bc;
+  /* accent and story meaning */
+  --accent:#6741d9; --accent-soft:#f1edfd; --accent-mid:#b9a8ee;
+  --weak:#b42318; --weak-soft:#fdecea; --weak-line:#f0c9c4; --weak-mid:#e5a39b;
+  --but:#b45309; --but-soft:#fdf3e7;
+  --neutral:#495057;         /* the sidebar's colour for pages that belong to no act (Subplots, Stories) */
+  --toast-link:#c7b8ff;
+  /* the map */
+  --ring:#fff;               /* the outline that lifts dots and badges off the map */
+  --halo:rgba(255,255,255,.9);   /* the glow behind hover text */
+  --map-ring:#d9d3e6; --map-axis:#cfc9bd; --map-axis-label:#bdb8ad; --map-axis-label-hi:#8a857b;
+  --act-text:brightness(.8); /* act titles on the map, shaded from the act colour */
+  /* shadows */
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);
+  --shadow-pop-c:rgba(0,0,0,.1);
+}
+
+/* ---------- Dark: the base theme, at night ---------- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141416; --surface:#1e1e22; --surface-2:#232328; --hover:#2a2a30; --hover-strong:#33333a; --chip:#2a2a30;
+  --bar-bg:rgba(24,24,27,.9);
+  --ink:#ecebe8; --muted:#a8a59d; --faint:#75726b; --on-ink:#141416; --on-accent:#fff;
+  --line:#323238; --line-soft:#2b2b31; --line-strong:#45454c; --line-hover:#5a5a62;
+  --accent:#7c5ce6; --accent-soft:#2a2340; --accent-mid:#5b47a3;
+  --weak:#f97066; --weak-soft:#3b1f1c; --weak-line:#6e2d27; --weak-mid:#a3544b;
+  --but:#f59e3b; --but-soft:#3a2a17;
+  --neutral:#9aa1a9; --toast-link:#5b3cc4;
+  --ring:#1e1e22; --halo:rgba(20,20,22,.9);
+  --map-ring:#3e3a4f; --map-axis:#3c3b40; --map-axis-label:#5d5b57; --map-axis-label-hi:#a8a59d;
+  --act-text:brightness(1.3);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.35);
+  --shadow-pop-c:rgba(0,0,0,.45);
+}
+
+/* ---------- Decorated themes ----------
+   These paint a scene behind the map: --sky on <html>, plus up to two layers on body::before and
+   body::after (fixed, behind everything, never catching the mouse). Their sidebars are slightly
+   see-through, so they blur what's behind. Anything that moves stops under reduced motion. */
+:root:is([data-theme="starry"],[data-theme="ocean"],[data-theme="campfire"],[data-theme="forest"],[data-theme="neon"]) body::before,
+:root:is([data-theme="starry"],[data-theme="ocean"],[data-theme="campfire"],[data-theme="forest"],[data-theme="neon"]) body::after,
+:root[data-theme="parchment"] body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+}
+:root:is([data-theme="starry"],[data-theme="ocean"],[data-theme="campfire"],[data-theme="forest"],[data-theme="neon"]) :is(#panel,#tl){backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){ body::before,body::after{animation:none!important} }
+
+/* ---------- Starry night: a deep blue sky with twinkling stars ---------- */
+:root[data-theme="starry"]{
+  color-scheme:dark;
+  --surface-solid:#10162f;   /* for sticky headers, which text scrolls under */
+  --bg:#0a0f24; --surface:rgba(16,22,48,.94); --surface-2:rgba(26,34,68,.9); --hover:#1c2550; --hover-strong:#26305e; --chip:#1c2550;
+  --bar-bg:rgba(10,15,36,.78);
+  --ink:#e8ecfa; --muted:#a3accb; --faint:#6c7599; --on-ink:#0a0f24; --on-accent:#0a0f24;
+  --line:#253060; --line-soft:#1f2852; --line-strong:#34407a; --line-hover:#4a579a;
+  --accent:#f2cc6b; --accent-soft:#2b2a3a; --accent-mid:#8a7740;
+  --weak:#ff8a80; --weak-soft:#3a1d2c; --weak-line:#6e2d3c; --weak-mid:#a3545e;
+  --but:#ffb35c; --but-soft:#3a2c25;
+  --neutral:#a3accb; --toast-link:#6b4b00;
+  --ring:#101630; --halo:rgba(10,15,36,.85);
+  --map-ring:#3a4580; --map-axis:#2c3770; --map-axis-label:#4f5c94; --map-axis-label-hi:#c9d0ee;
+  --act-text:brightness(1.35);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.5);
+  --shadow-pop-c:rgba(0,0,0,.55);
+  --sky:
+    radial-gradient(ellipse 80% 55% at 50% 115%,rgba(88,70,180,.35),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% -10%,rgba(40,90,170,.3),transparent 70%),
+    #0a0f24;
+}
+/* two layers of stars; the brighter ones twinkle */
+:root[data-theme="starry"] body::before{
+  background-image:
+    radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 140px 90px,rgba(255,255,255,.8) 50%,transparent 51%),
+    radial-gradient(1px 1px at 230px 160px,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 60px 210px,rgba(220,230,255,.75) 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 180px 250px,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 270px 40px,rgba(255,255,255,.55) 50%,transparent 51%),
+    radial-gradient(1px 1px at 100px 140px,rgba(255,255,255,.5) 50%,transparent 51%),
+    radial-gradient(1px 1px at 200px 20px,rgba(230,236,255,.7) 50%,transparent 51%),
+    radial-gradient(1px 1px at 290px 220px,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 30px 120px,rgba(255,255,255,.45) 50%,transparent 51%);
+  background-size:300px 280px;
+  opacity:.7;
+}
+:root[data-theme="starry"] body::after{
+  background-image:
+    radial-gradient(2px 2px at 90px 120px,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 380px 60px,#fff6d8 50%,transparent 51%),
+    radial-gradient(2px 2px at 520px 330px,#dce6ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 250px 420px,#fff 50%,transparent 51%);
+  background-size:640px 520px;
+  animation:tr-twinkle 4.5s ease-in-out infinite alternate;
+}
+@keyframes tr-twinkle{from{opacity:.35}to{opacity:1}}
+
+/* ---------- Medieval parchment: aged paper, ink and sealing wax ---------- */
+:root[data-theme="parchment"]{
+  color-scheme:light;
+  --font:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --bg:#ecdfc0; --surface:#f6ecd4; --surface-2:#f9f1dd; --hover:#efe2c4; --hover-strong:#e6d6b2; --chip:#eadbb8;
+  --bar-bg:rgba(240,228,198,.92);
+  --ink:#3a2817; --muted:#6e573b; --faint:#9c8462; --on-ink:#f6ecd4; --on-accent:#f8eedb;
+  --line:#d8c49b; --line-soft:#e2d1ab; --line-strong:#c9b27f; --line-hover:#b39a66;
+  --accent:#8e2a1c; --accent-soft:#f0d9c4; --accent-mid:#c98d78;
+  --weak:#9b1c1c; --weak-soft:#f2d6c8; --weak-line:#dba98f; --weak-mid:#c98a73;
+  --but:#9a4f0a; --but-soft:#f1dcb8;
+  --neutral:#5a4a36; --toast-link:#f0c27a;
+  --ring:#f6ecd4; --halo:rgba(246,236,212,.92);
+  --map-ring:#cbb48a; --map-axis:#bfa678; --map-axis-label:#a58c62; --map-axis-label-hi:#6e573b;
+  --act-text:brightness(.75) saturate(.85);
+  --shadow:0 1px 2px rgba(70,45,15,.1),0 4px 16px rgba(70,45,15,.12);
+  --shadow-pop-c:rgba(70,45,15,.2);
+  /* darker, burnt edges around a lighter middle */
+  --sky:
+    radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(120,80,30,.28) 100%),
+    radial-gradient(ellipse 40% 30% at 20% 25%,rgba(255,250,230,.35),transparent 70%),
+    radial-gradient(ellipse 35% 30% at 78% 72%,rgba(150,110,50,.12),transparent 70%),
+    #ecdfc0;
+}
+/* a faint grain and the odd stain, drawn with stripes and blots */
+:root[data-theme="parchment"] body::before{
+  background-image:
+    repeating-linear-gradient(0deg,rgba(120,85,40,.035) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(120,85,40,.025) 0 1px,transparent 1px 4px),
+    radial-gradient(circle 60px at 88% 18%,rgba(140,95,40,.1),transparent 70%),
+    radial-gradient(circle 90px at 12% 82%,rgba(140,95,40,.08),transparent 70%);
+}
+:root[data-theme="parchment"] #bar .ver{font-variant:small-caps;letter-spacing:.1em}
+
+/* ---------- Ocean depths: deep water, light from above, rising bubbles ---------- */
+:root[data-theme="ocean"]{
+  color-scheme:dark;
+  --surface-solid:#062633;   /* for sticky headers, which text scrolls under */
+  --bg:#05202d; --surface:rgba(6,38,52,.93); --surface-2:rgba(10,50,66,.9); --hover:#0c3b4d; --hover-strong:#114a5f; --chip:#0c3b4d;
+  --bar-bg:rgba(5,32,45,.8);
+  --ink:#e3f6f8; --muted:#93c2c9; --faint:#5d8f98; --on-ink:#05202d; --on-accent:#032029;
+  --line:#16475a; --line-soft:#113c4d; --line-strong:#1f5a70; --line-hover:#2c7690;
+  --accent:#3ddbc8; --accent-soft:#0d3f48; --accent-mid:#26877e;
+  --weak:#ff8f80; --weak-soft:#3b2530; --weak-line:#6e3b40; --weak-mid:#a35e5e;
+  --but:#ffc266; --but-soft:#33352a;
+  --neutral:#93c2c9; --toast-link:#0a6b60;
+  --ring:#062834; --halo:rgba(5,32,45,.85);
+  --map-ring:#1f6478; --map-axis:#174f62; --map-axis-label:#3e7d8e; --map-axis-label-hi:#bfe6ea;
+  --act-text:brightness(1.35);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 18px rgba(0,10,20,.5);
+  --shadow-pop-c:rgba(0,10,20,.55);
+  --sky:linear-gradient(180deg,#0b4a5e 0%,#073244 35%,#04192a 75%,#020d18 100%);
+}
+/* shafts of light slanting down from the surface, drifting slowly */
+:root[data-theme="ocean"] body::before{
+  background:
+    repeating-linear-gradient(105deg,transparent 0 90px,rgba(160,240,255,.06) 90px 130px,transparent 130px 260px),
+    radial-gradient(ellipse 70% 35% at 50% -5%,rgba(140,230,255,.22),transparent 70%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 75%);mask-image:linear-gradient(180deg,#000 0%,transparent 75%);
+  background-size:520px 100%,100% 100%;
+  animation:tr-rays 24s ease-in-out infinite alternate;
+}
+@keyframes tr-rays{from{background-position:0 0,0 0}to{background-position:260px 0,0 0}}
+/* bubbles rising from the bottom */
+:root[data-theme="ocean"] body::after{
+  background-image:
+    radial-gradient(circle 3px at 60px 400px,rgba(200,250,255,.35) 60%,rgba(200,250,255,.6) 70%,transparent 75%),
+    radial-gradient(circle 2px at 210px 150px,rgba(200,250,255,.3) 60%,rgba(200,250,255,.55) 70%,transparent 75%),
+    radial-gradient(circle 4px at 330px 280px,rgba(200,250,255,.25) 60%,rgba(200,250,255,.5) 70%,transparent 75%),
+    radial-gradient(circle 2px at 120px 40px,rgba(200,250,255,.3) 60%,rgba(200,250,255,.55) 70%,transparent 75%),
+    radial-gradient(circle 1.5px at 380px 470px,rgba(200,250,255,.4) 60%,transparent 75%);
+  background-size:420px 520px;
+  opacity:.8;
+  animation:tr-rise 30s linear infinite;
+}
+@keyframes tr-rise{from{background-position:0 0}to{background-position:0 -520px}}
+
+/* ---------- Campfire: warm dark, a flickering glow, drifting embers ---------- */
+:root[data-theme="campfire"]{
+  color-scheme:dark;
+  --surface-solid:#22140d;   /* for sticky headers, which text scrolls under */
+  --bg:#170d08; --surface:rgba(34,20,13,.94); --surface-2:rgba(44,27,18,.9); --hover:#33200f; --hover-strong:#3f2814; --chip:#33200f;
+  --bar-bg:rgba(23,13,8,.82);
+  --ink:#f7e8d6; --muted:#c7a888; --faint:#8a6d52; --on-ink:#170d08; --on-accent:#1f0e04;
+  --line:#3e2717; --line-soft:#33200f; --line-strong:#56361e; --line-hover:#734a28;
+  --accent:#ff8c3a; --accent-soft:#3d2312; --accent-mid:#9c5424;
+  --weak:#ff7b6b; --weak-soft:#3d1c16; --weak-line:#71302a; --weak-mid:#a3554a;
+  --but:#ffc15c; --but-soft:#3b2a14;
+  --neutral:#c7a888; --toast-link:#a34a08;
+  --ring:#22140d; --halo:rgba(23,13,8,.85);
+  --map-ring:#5e3a20; --map-axis:#4a2e19; --map-axis-label:#7a5535; --map-axis-label-hi:#f0d2b0;
+  --act-text:brightness(1.3);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.5);
+  --shadow-pop-c:rgba(0,0,0,.55);
+  --sky:radial-gradient(ellipse 90% 60% at 50% 110%,#4a2010 0%,#24120a 45%,#120905 100%);
+}
+/* the firelight, low in the middle, breathing */
+:root[data-theme="campfire"] body::before{
+  background:
+    radial-gradient(ellipse 55% 38% at 50% 105%,rgba(255,140,40,.42),rgba(255,90,20,.12) 55%,transparent 75%),
+    radial-gradient(ellipse 30% 18% at 50% 102%,rgba(255,210,120,.35),transparent 70%);
+  animation:tr-flicker 2.6s ease-in-out infinite alternate;
+}
+@keyframes tr-flicker{0%{opacity:.75}30%{opacity:1}55%{opacity:.82}80%{opacity:.95}100%{opacity:.7}}
+/* embers floating up */
+:root[data-theme="campfire"] body::after{
+  background-image:
+    radial-gradient(circle 1.5px at 80px 300px,#ffb35c 60%,transparent 70%),
+    radial-gradient(circle 1px at 190px 120px,#ff8c3a 60%,transparent 70%),
+    radial-gradient(circle 2px at 300px 420px,#ffd27a 50%,transparent 70%),
+    radial-gradient(circle 1px at 40px 40px,#ff7a2a 60%,transparent 70%),
+    radial-gradient(circle 1.5px at 250px 220px,#ffa040 60%,transparent 70%);
+  background-size:360px 480px;
+  -webkit-mask-image:linear-gradient(0deg,#000 0%,transparent 85%);mask-image:linear-gradient(0deg,#000 0%,transparent 85%);
+  animation:tr-embers 14s linear infinite;
+}
+@keyframes tr-embers{from{background-position:0 0}to{background-position:40px -480px}}
+
+/* ---------- Enchanted forest: deep green, mist, and fireflies ---------- */
+:root[data-theme="forest"]{
+  color-scheme:dark;
+  --surface-solid:#10221a;   /* for sticky headers, which text scrolls under */
+  --bg:#0b1a12; --surface:rgba(16,34,24,.94); --surface-2:rgba(22,44,31,.9); --hover:#183526; --hover-strong:#1f4230; --chip:#183526;
+  --bar-bg:rgba(11,26,18,.82);
+  --ink:#e6f2e2; --muted:#a2c2a0; --faint:#66876a; --on-ink:#0b1a12; --on-accent:#0b1a0c;
+  --line:#1f3d2b; --line-soft:#193424; --line-strong:#2a5139; --line-hover:#3b6c4d;
+  --accent:#a8e27a; --accent-soft:#1f3a22; --accent-mid:#5e8f45;
+  --weak:#ff8e8e; --weak-soft:#3a2024; --weak-line:#6b3238; --weak-mid:#a05a5e;
+  --but:#ffcf6b; --but-soft:#33331c;
+  --neutral:#a2c2a0; --toast-link:#3d6b1c;
+  --ring:#10221a; --halo:rgba(11,26,18,.85);
+  --map-ring:#2e5a3e; --map-axis:#244a33; --map-axis-label:#48755a; --map-axis-label-hi:#d2ecd0;
+  --act-text:brightness(1.3);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.5);
+  --shadow-pop-c:rgba(0,0,0,.55);
+  --sky:
+    radial-gradient(ellipse 60% 45% at 20% 0%,rgba(120,200,160,.14),transparent 70%),
+    radial-gradient(ellipse 70% 40% at 80% 100%,rgba(60,140,110,.2),transparent 70%),
+    linear-gradient(180deg,#0e2218,#08140d);
+}
+/* low mist, drifting sideways */
+:root[data-theme="forest"] body::before{
+  background:
+    radial-gradient(ellipse 40% 12% at 25% 88%,rgba(190,230,210,.09),transparent 70%),
+    radial-gradient(ellipse 45% 14% at 75% 80%,rgba(190,230,210,.07),transparent 70%),
+    radial-gradient(ellipse 35% 10% at 50% 96%,rgba(190,230,210,.1),transparent 70%);
+  background-size:200% 100%;
+  animation:tr-mist 40s ease-in-out infinite alternate;
+}
+@keyframes tr-mist{from{background-position:0 0}to{background-position:100% 0}}
+/* fireflies glowing on and off */
+:root[data-theme="forest"] body::after{
+  background-image:
+    radial-gradient(circle 6px at 70px 160px,rgba(220,255,120,.9),rgba(200,255,100,.25) 40%,transparent 70%),
+    radial-gradient(circle 5px at 330px 60px,rgba(220,255,120,.85),rgba(200,255,100,.2) 40%,transparent 70%),
+    radial-gradient(circle 6px at 260px 380px,rgba(240,255,150,.9),rgba(200,255,100,.25) 40%,transparent 70%),
+    radial-gradient(circle 4px at 470px 250px,rgba(220,255,120,.8),rgba(200,255,100,.2) 40%,transparent 70%);
+  background-size:560px 470px;
+  animation:tr-fireflies 5s ease-in-out infinite alternate,tr-drift 60s linear infinite;
+}
+@keyframes tr-fireflies{0%{opacity:.15}40%{opacity:.9}70%{opacity:.4}100%{opacity:1}}
+@keyframes tr-drift{from{background-position:0 0}to{background-position:560px -470px}}
+
+/* ---------- Cyberpunk neon: night city, a glowing grid, magenta and cyan ---------- */
+:root[data-theme="neon"]{
+  color-scheme:dark;
+  --surface-solid:#120a22;   /* for sticky headers, which text scrolls under */
+  --bg:#0a0614; --surface:rgba(18,10,34,.94); --surface-2:rgba(26,14,46,.9); --hover:#21123d; --hover-strong:#2c1850; --chip:#21123d;
+  --bar-bg:rgba(10,6,20,.82);
+  --ink:#f2eaff; --muted:#b9a6dc; --faint:#76669a; --on-ink:#0a0614; --on-accent:#14001a;
+  --line:#2e1b52; --line-soft:#26164a; --line-strong:#432876; --line-hover:#00e5ff;
+  --accent:#ff2bd6; --accent-soft:#33103f; --accent-mid:#9c1f86;
+  --weak:#ff5c7a; --weak-soft:#3a1028; --weak-line:#75204a; --weak-mid:#b03a62;
+  --but:#ffd23f; --but-soft:#332a1a;
+  --neutral:#00e5ff; --toast-link:#b0009a;
+  --ring:#120a22; --halo:rgba(10,6,20,.85);
+  --map-ring:#00e5ff; --map-axis:#3a2466; --map-axis-label:#6a4fa3; --map-axis-label-hi:#00e5ff;
+  --act-text:brightness(1.4) saturate(1.3);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 0 18px rgba(255,43,214,.12);
+  --shadow-pop-c:rgba(255,43,214,.25);
+  --sky:
+    radial-gradient(ellipse 80% 45% at 50% 100%,rgba(255,43,214,.28),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 0%,rgba(0,229,255,.12),transparent 70%),
+    linear-gradient(180deg,#0d0620,#07030f);
+}
+/* a glowing grid on the floor, scrolling toward you */
+:root[data-theme="neon"] body::before{
+  top:55%;
+  background:
+    linear-gradient(transparent 0 calc(100% - 1px),rgba(255,43,214,.55) calc(100% - 1px)) 0 0/100% 40px,
+    linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(0,229,255,.45) calc(100% - 1px)) 0 0/60px 100%;
+  transform:perspective(320px) rotateX(58deg);transform-origin:50% 0;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 60%);mask-image:linear-gradient(180deg,transparent,#000 60%);
+  opacity:.55;
+  animation:tr-grid 3s linear infinite;
+}
+@keyframes tr-grid{from{background-position:0 0,0 0}to{background-position:0 40px,0 0}}
+/* faint scanlines over the whole screen */
+:root[data-theme="neon"] body::after{
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);
+}
+:root[data-theme="neon"] #bar .ver{box-shadow:0 0 10px rgba(255,43,214,.7)}
+:root[data-theme="neon"] .ring{filter:drop-shadow(0 0 4px rgba(0,229,255,.7))}
+:root[data-theme="neon"] #bar{box-shadow:0 1px 0 rgba(0,229,255,.35),0 0 18px rgba(0,229,255,.12)}

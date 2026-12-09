@@ -34,15 +34,24 @@ npm test           # story logic, label, storage, migration and export tests (vi
   - `zones.ts` — what the mouse is pointing at
   - `panel.ts` — the right-hand sidebar; `timeline.ts` — the left-hand timeline
   - `input-map.ts`, `input-panel.ts`, `input-bar.ts`, `input-stories.ts` — mouse, keyboard and files
+  - `themes.ts` — the list of themes and switching between them; `input-theme.ts` — the Theme menu
   - `story-pages.ts` — a story as a tree of pages, for exporting; `export-lk.ts` — as a LegendKeeper
     `.lk` file
-  - `style.css`
+  - `style.css`; `themes.css` — each theme's colours, as CSS variables
 - `reference/` — the single-file prototypes, kept unchanged as the behaviour reference
   (`v0.2.html` is what the module version was checked against)
 
 Strict mode is being turned on a module at a time. `npm run typecheck` also runs
 `scripts/check-strict.mjs`, which holds every file in `src/` to `strict` except the ones on
 its `NOT_YET` list.
+
+## Themes
+
+The Theme menu in the top bar switches between Light, Dark, Starry night, Medieval parchment,
+Ocean depths, Campfire, Enchanted forest and Cyberpunk neon. It starts on
+"Match my system", which follows the system's light or dark setting. The pick is kept in
+`localStorage` (`taleround.theme`). To add a theme, add a block to `src/themes.css` and list it in
+`THEMES` in `src/themes.ts`.
 
 ## Saving
 
