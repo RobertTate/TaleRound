@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SubBeat, Subplot } from './types';
 
 // model.ts reads the open story from the store; give it one story object, without the rest of the app,
 // and reset that object before each test
@@ -8,9 +9,9 @@ const M = await import('./model');
 const { BEATS, BK } = await import('./template');
 
 let n = 0;
-const sb = (k: string, s: number, e: number, extra: any = {}) =>
+const sb = (k: string, s: number, e: number, extra: Partial<SubBeat> = {}): SubBeat =>
   ({ id: 'sb' + n++, k, s, e, text: '', notes: '', next: '', scenes: [], cast: [], ...extra });
-const sub = (beats: any[], extra: any = {}) => ({ id: 'sp' + n++, name: 'Sub', lead: '', col: '#000', notes: '', beats, ...extra });
+const sub = (beats: SubBeat[], extra: Partial<Subplot> = {}): Subplot => ({ id: 'sp' + n++, name: 'Sub', lead: '', col: '#000', notes: '', beats, ...extra });
 
 beforeEach(() => {
   const beats: any = {};
